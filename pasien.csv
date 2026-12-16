@@ -1,0 +1,31 @@
+id_pasien,usia,jenis_kelamin,bmi,tekanan_darah_tinggi,kolesterol_tinggi,merokok,stroke,penyakit_jantung,aktivitas_fisik,konsumsi_buah,konsumsi_sayur,alkohol_berat,kesehatan_umum,sulit_berjalan,label_asli
+P001,47,P,35,tidak,tidak,ya,tidak,tidak,ya,ya,tidak,tidak,2,ya,diabetes
+P002,76,L,27,TIDAK,ya,ya,tidak,ya,ya,tidak,ya,tidak,3,tidak,prediabetes
+P003,83,L,26,ya,ya,tidak,tidak,tidak,ya,ya,ya,tidak,3,tidak,prediabetes
+P004,55,l,27,ya,ya,ya,tidak,tidak,ya,ya,tidak,tidak,5,ya,diabetes
+P005,70,P,26,tidak,ya,ya,tidak,tidak,tidak,tidak,ya,tidak,1,tidak,prediabetes
+ p006 ,39,P,31,tidak,tidak, Tidak ,tidak,tidak,ya,ya,ya,tidak,4,tidak,prediabetes
+P007,70,P,29,ya,ya,tidak,tidak,tidak,ya,tidak,tidak,tidak,3,tidak,prediabetes
+P008,52,L,27,tidak,ya,ya,tidak,tidak,ya,tidak,ya,tidak,2,tidak,sehat
+P009,69,P,"35,5",ya,tidak,tidak,tidak,tidak,ya,ya,ya,tidak,3,tidak,sehat
+P010,15,P,35,tidak,tidak,ya,tidak,tidak,ya,ya,tidak,tidak,2,ya,-
+P011,65,P,32,ya,ya,tidak,tidak,tidak,ya,ya,tidak,tidak,3,tidak,diabetes
+P012,69,P,29,ya,ya,ya,tidak,tidak,tidak,ya,ya,tidak,2,tidak,prediabetes
+P013,46,P,21,tidak,ya,tidak,tidak,tidak,ya,ya,ya,tidak,1,tidak,sehat
+ p014 ,60,P,31,ya,ya,ya,tidak,tidak,Y,ya,ya,tidak,3,tidak,diabetes
+P015,80,P,30,tidak,ya,tidak,ya,tidak,tidak,ya,tidak,tidak,3,ya,sehat
+P016,68,P,20,tidak,tidak,ya,tidak,tidak,ya,ya,ya,tidak,3,tidak,sehat
+P017,28,L,38,tidak,tidak,ya,tidak,tidak,tidak,ya,ya,tidak,3,tidak,sehat
+P018,65,L,31,tidak,ya,ya,tidak,tidak,ya,tidak,ya,tidak,3,tidak,diabetes
+P019,41,P,21,tidak,tidak,tidak,tidak,tidak,tidak,tidak,tidak,tidak,3,ya,sehat
+P020,83,L,,ya,ya,tidak,tidak,tidak,ya,ya,ya,tidak,3,tidak,-
+P021,65,L,32,tidak,ya,ya,tidak,tidak,tidak,ya,tidak,tidak,4,ya,prediabetes
+P022,69,L,33,ya,tidak,tidak,tidak,tidak,ya,ya,ya,tidak,4,tidak,diabetes
+P023,78,L,36,ya,tidak,ya,tidak,ya,tidak,ya,tidak,tidak,2,ya,diabetes
+P024,80,P,30,tidak,ya,tidak,tidak,tidak,ya,ya,ya,tidak,3,tidak,diabetes
+P025,69,P,30,tidak,ya,ya,tidak,tidak,ya,ya,tidak,tidak,3,tidak,sehat
+P026,80,P,24,ya,tidak,ya,tidak,tidak,ya,ya,ya,tidak,1,tidak,sehat
+P027,81,P,19,ya,ya,tidak,tidak,tidak,ya,ya,ya,tidak,3,tidak,sehat
+P028,54,P,37,ya,ya,ya,tidak,tidak,ya,ya,tidak,tidak,3,ya,diabetes
+P029,70,L,33,ya,ya,ya,tidak,ya,ya,ya,ya,tidak,3,tidak,prediabetes
+P030,70,P,26,tidak,ya,kadang,tidak,tidak,tidak,tidak,ya,tidak,1,tidak,-

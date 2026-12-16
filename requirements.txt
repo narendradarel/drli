@@ -1,0 +1,12 @@
+langchain-core==1.8.4
+langchain-text-splitters==1.2.0
+langchain-groq==1.2.1
+langgraph==1.2.24
+langgraph-cli[inmem]==0.4.43
+rank-bm25==0.2.2
+pypdf==7.3.1
+python-dotenv==1.2.4
+scikit-learn>=1.5
+pandas>=2.2
+joblib>=1.4
+colorama; sys_platform == "win32"
