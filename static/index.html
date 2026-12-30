@@ -272,9 +272,10 @@
     .stat span { font-size: 14px; color: #CFC6C2; font-weight: 500; }
 
     /* screening */
-    .scr-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 26px; align-items: start; }
+    .scr-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 26px; align-items: stretch; }
     .fcard, .rcard { background: #fff; border-radius: 30px; padding: 28px; box-shadow: 0 16px 34px -24px rgba(60,30,20,.5); }
-    .rcard { position: sticky; top: 24px; min-height: 560px; overflow: hidden; }
+    .rcard { position: relative; min-height: 560px; overflow: hidden; }
+    .fcard { display: flex; flex-direction: column; } .fcard .fsubmit { margin-top: auto; padding-top: 26px; }
     .fgroup { margin-bottom: 22px; }
     .flabel { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
     .flabel small { color: var(--muted); font-weight: 600; font-size: 12px; }
@@ -812,6 +813,11 @@
             <div class="toggles" id="toggles"></div>
           </div>
 
+          <div class="fgroup">
+            <div class="flabel">Gaya hidup sehari-hari <small>opsional</small></div>
+            <div class="toggles" id="toggles2"></div>
+          </div>
+
           <div class="fsubmit">
             <button class="btn btn-or" type="submit" id="submitScreeningBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -883,6 +889,18 @@
     const PUBLIC_CHAT_KEY = "drli_chat_history";
     const SCREENING_CTX_KEY = "drli_screening_context";
 
+    /* reload selalu mulai dari landing page (bukan lompat ke #asisten / posisi terakhir) */
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    window.scrollTo(0, 0);
+    window.addEventListener("load", () => window.scrollTo(0, 0));
+    // link menu tetap scroll halus, tapi tidak menambahkan #... ke alamat
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#"]'); if (!a) return;
+      const t = document.querySelector(a.getAttribute("href")); if (!t) return;
+      e.preventDefault(); t.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
     document.querySelectorAll("[data-brand]").forEach((el) => (el.textContent = BRAND));
     document.title = `${BRAND} · Skrining Risiko Diabetes & Edukasi Gaya Hidup`;
 
@@ -894,6 +912,8 @@
       alkohol_berat: "Konsumsi alkohol berat", usia_45_ke_atas: "Usia 45+",
       riwayat_stroke: "Riwayat stroke", riwayat_penyakit_jantung: "Riwayat penyakit jantung",
       sulit_berjalan: "Kesulitan berjalan", kesehatan_umum_kurang: "Kesehatan umum kurang baik",
+      riwayat_diabetes_keluarga: "Riwayat diabetes keluarga", minuman_manis: "Sering minum manis",
+      sering_gorengan: "Sering gorengan / fast food", banyak_duduk: "Banyak duduk", kurang_tidur: "Kurang tidur", sering_stres: "Sering stres",
     };
     const STATUS = {
       SEHAT: { color: "var(--ok)", hex: "#2FA36B", title: "Risiko rendah", text: "Model memperkirakan kamu dalam kelompok sehat. Pertahankan gaya hidupmu!", emoji: "💚" },
@@ -1041,7 +1061,8 @@
     const ABORT = Symbol("abort");
     const EMO_FAKTOR = { tekanan_darah_tinggi: "🫀", kolesterol_tinggi: "🧈", obesitas: "⚖️", berat_badan_berlebih: "⚖️", merokok: "🚬",
       kurang_aktivitas_fisik: "🛋️", kurang_buah: "🍎", kurang_sayur: "🥦", alkohol_berat: "🍺", usia_45_ke_atas: "🎂",
-      riwayat_stroke: "🧠", riwayat_penyakit_jantung: "❤️", sulit_berjalan: "🦯", kesehatan_umum_kurang: "🤒" };
+      riwayat_stroke: "🧠", riwayat_penyakit_jantung: "❤️", sulit_berjalan: "🦯", kesehatan_umum_kurang: "🤒",
+      riwayat_diabetes_keluarga: "👪", minuman_manis: "🧋", sering_gorengan: "🍟", banyak_duduk: "🪑", kurang_tidur: "😴", sering_stres: "😮‍💨" };
     const STATE_KEYS = ["data_mentah", "data_bersih", "hasil_klasifikasi", "faktor_risiko", "konteks", "edukasi"];
 
     function createRelay(host) {
@@ -1379,9 +1400,19 @@
 
     /* ===================== FORM SKRINING ===================== */
     const form = $("#screeningForm");
-    $("#toggles").innerHTML = BINER.map(([name, label, hint, emo, def]) => `
+    const TAMBAHAN = [
+      ["riwayat_diabetes_keluarga", "Keluarga ada diabetes", "orang tua / saudara kandung", "👪", false],
+      ["minuman_manis", "Sering minum manis", "teh manis, kopi susu, soda", "🧋", false],
+      ["sering_gorengan", "Sering gorengan", "atau fast food ≥ 3x/minggu", "🍟", false],
+      ["banyak_duduk", "Banyak duduk", "> 6 jam sehari (kerja / HP)", "🪑", false],
+      ["kurang_tidur", "Kurang tidur", "< 7 jam per malam", "😴", false],
+      ["sering_stres", "Sering stres", "tertekan hampir tiap hari", "😮‍💨", false],
+    ];
+    const toggleHtml = (list) => list.map(([name, label, hint, emo, def]) => `
       <label class="tg"><input type="checkbox" name="${name}" ${def ? "checked" : ""} /><span class="e">${emo}</span>
       <span class="t">${label}<small>${hint}</small></span><span class="sw"></span></label>`).join("");
+    $("#toggles").innerHTML = toggleHtml(BINER);
+    $("#toggles2").innerHTML = toggleHtml(TAMBAHAN);
 
     const segJk = $("#segJk");
     const syncSeg = () => segJk.classList.toggle("p", form.elements.jenis_kelamin.value === "P");
@@ -1417,7 +1448,7 @@
       form.elements.jenis_kelamin.value = String(p.jenis_kelamin || "L").trim().toUpperCase().startsWith("P") ? "P" : "L";
       form.elements.bmi.value = String(p.bmi || "").replace(",", ".");
       form.elements.kesehatan_umum.value = String(p.kesehatan_umum || "3").trim();
-      BINER.forEach(([n]) => (form.elements[n].checked = isYa(p[n])));
+      [...BINER, ...TAMBAHAN].forEach(([n]) => (form.elements[n].checked = isYa(p[n])));
       syncSeg(); syncBmi();
       form.classList.remove("shake"); void form.offsetWidth;
     });
@@ -1444,7 +1475,7 @@
     function readPayload() {
       const fd = new FormData(form), p = {};
       ["id_pasien", "usia", "jenis_kelamin", "bmi", "kesehatan_umum"].forEach((k) => (p[k] = String(fd.get(k) ?? "").trim()));
-      BINER.forEach(([n]) => (p[n] = form.elements[n].checked ? "ya" : "tidak"));
+      [...BINER, ...TAMBAHAN].forEach(([n]) => (p[n] = form.elements[n].checked ? "ya" : "tidak"));
       return p;
     }
 
@@ -1491,7 +1522,7 @@
           <div>
             <span class="status-badge" style="background:${st.hex}">${st.emoji} ${escapeHtml(res.status || "REVIEW")}</span>
             <h3>${st.title} · ${escapeHtml(id)}</h3>
-            <p>${st.text}</p>
+            <p>${res.status === "SEHAT" && Object.values(res.data_bersih?.tambahan || {}).some(Boolean) ? "Model memperkirakan kamu dalam kelompok sehat, tapi ada beberapa kebiasaan yang sebaiknya diperbaiki." : st.text}</p>
           </div>
         </div>
         ${klas ? `<div class="probs">${["SEHAT", "PREDIABETES", "DIABETES"].map((k) => `
@@ -1499,7 +1530,10 @@
         <div class="path">${nodes}</div>
         ${f ? `<div class="rsec"><h4>Faktor risiko <span class="mode">${f.jumlah}</span></h4>${groups.filter((g) => g[1]?.length).map(([t, arr, c]) =>
           `<div class="chips" style="margin-bottom:8px">${arr.map((k) => `<span class="chip" style="animation-delay:${(delay += .07)}s"><i style="background:${c}"></i>${escapeHtml(NAMA_FAKTOR[k] || k.replace(/_/g, " "))}</span>`).join("")}</div>`).join("") || '<p class="note">Tidak ada faktor risiko utama.</p>'}</div>`
-          : res.status === "SEHAT" ? `<div class="rsec"><h4>Faktor risiko</h4><p class="note" style="margin:0">Untuk pasien SEHAT, Agen 2 dilewati sehingga faktor risiko tidak dianalisis.</p></div>` : ""}
+          : res.status === "SEHAT" ? `<div class="rsec"><h4>Faktor risiko</h4><p class="note" style="margin:0">Untuk pasien SEHAT, Agen 2 dilewati sehingga faktor risiko tidak dianalisis.</p>${(() => {
+              const t = Object.entries(res.data_bersih?.tambahan || {}).filter(([, v]) => v).map(([k]) => k);
+              return t.length ? `<h4 style="margin-top:14px">Kebiasaan yang kamu laporkan</h4><div class="chips">${t.map((k, i) => `<span class="chip" style="animation-delay:${i * .07}s"><i style="background:#F28C28"></i>${escapeHtml(NAMA_FAKTOR[k] || k)}</span>`).join("")}</div>` : "";
+            })()}</div>` : ""}
         <div class="rsec"><h4>Edukasi gaya hidup ${res.mode_edukasi ? `<span class="mode">${escapeHtml(res.mode_edukasi)}</span>` : ""}</h4>
           <div class="edu md">${formatMarkdown((res.edukasi || []).join("\n"))}</div></div>
         ${sources.length ? `<div class="rsec"><h4>Sumber pedoman (RAG)</h4><div class="srcs">${sourcesHtml(sources)}</div></div>` : ""}

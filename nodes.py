@@ -32,6 +32,17 @@ KOLOM_BINER = {
     "sulit_berjalan": "DiffWalk",
 }
 
+# Pertanyaan gaya hidup tambahan (opsional). TIDAK masuk ke model ML karena
+# tidak ada di dataset CDC; dipakai Agen 2 (faktor risiko) dan Agen 3 (RAG).
+GAYA_HIDUP_TAMBAHAN = [
+    "riwayat_diabetes_keluarga",
+    "minuman_manis",
+    "sering_gorengan",
+    "banyak_duduk",
+    "kurang_tidur",
+    "sering_stres",
+]
+
 LABEL = {0: "SEHAT", 1: "PREDIABETES", 2: "DIABETES"}
 LOKASI_MODEL = Path(__file__).with_name("model_drli.joblib")
 
@@ -91,11 +102,13 @@ def normalisasi(data):
             "Sex": 1 if jenis_kelamin == "L" else 0,
             "Age": kategori_usia(usia),
         }
+    tambahan = {nama: ke_biner(data.get(nama)) or 0 for nama in GAYA_HIDUP_TAMBAHAN}
     return {
         "id_pasien": id_pasien or "-",
         "usia": usia,
         "bmi": bmi,
         "fitur": fitur,
+        "tambahan": tambahan,
         "masalah": masalah,
         "valid": not masalah,
     }
@@ -160,6 +173,12 @@ NAMA_FAKTOR = {
     "riwayat_penyakit_jantung": "Riwayat penyakit jantung",
     "sulit_berjalan": "Kesulitan berjalan",
     "kesehatan_umum_kurang": "Kondisi kesehatan umum kurang baik",
+    "riwayat_diabetes_keluarga": "Riwayat diabetes di keluarga",
+    "minuman_manis": "Sering minum minuman manis",
+    "sering_gorengan": "Sering makan gorengan / makanan cepat saji",
+    "banyak_duduk": "Banyak duduk (lebih dari 6 jam sehari)",
+    "kurang_tidur": "Kurang tidur (kurang dari 7 jam)",
+    "sering_stres": "Sering merasa stres",
 }
 
 
@@ -188,6 +207,12 @@ def analisis_risiko_node(keadaan: StatusPasien):
     if f["HvyAlcoholConsump"]:
         kebiasaan.append("alkohol_berat")
 
+    tambahan = keadaan["data_bersih"].get("tambahan") or {}
+    for kode in ("minuman_manis", "sering_gorengan", "banyak_duduk",
+                 "kurang_tidur", "sering_stres"):
+        if tambahan.get(kode):
+            kebiasaan.append(kode)
+
     if usia >= 45:
         lainnya.append("usia_45_ke_atas")
     if f["Stroke"]:
@@ -198,6 +223,8 @@ def analisis_risiko_node(keadaan: StatusPasien):
         lainnya.append("sulit_berjalan")
     if f["GenHlth"] >= 4:
         lainnya.append("kesehatan_umum_kurang")
+    if tambahan.get("riwayat_diabetes_keluarga"):
+        lainnya.append("riwayat_diabetes_keluarga")
 
     return {
         "faktor_risiko": {
@@ -228,8 +255,20 @@ KATA_KUNCI = {
     "kurang_buah": "konsumsi buah setiap hari",
     "kurang_sayur": "sayur setengah piring",
     "alkohol_berat": "konsumsi alkohol berat",
-    "faktor_lain": "memeriksakan diri tenaga kesehatan usia 45 stroke jantung",
+    "minuman_manis": "minuman berpemanis gula 50 gram",
+    "sering_gorengan": "lemak 67 gram minyak goreng gorengan",
+    "banyak_duduk": "aktivitas fisik semua jenis gerak berjalan kaki",
+    "kurang_tidur": "istirahat cukup",
+    "sering_stres": "kelola stres",
+    "faktor_lain": "memeriksakan diri tenaga kesehatan usia 45 stroke jantung orang tua saudara kandung",
 }
+
+
+def kebiasaan_tambahan(keadaan):
+    # Untuk pasien SEHAT, Agen 2 dilewati. Agen 3 tetap membaca jawaban
+    # gaya hidup tambahan dari data_bersih agar edukasinya tidak salah sasaran.
+    tambahan = (keadaan.get("data_bersih") or {}).get("tambahan") or {}
+    return [kode for kode in GAYA_HIDUP_TAMBAHAN if tambahan.get(kode)]
 
 
 def retrieval_node(keadaan: StatusPasien):
@@ -237,6 +276,9 @@ def retrieval_node(keadaan: StatusPasien):
     kode = faktor.get("kondisi_kesehatan", []) + faktor.get("kebiasaan_hidup", [])
     if faktor.get("faktor_lain"):
         kode.append("faktor_lain")
+    if not faktor:
+        for k in kebiasaan_tambahan(keadaan):
+            kode.append("faktor_lain" if k == "riwayat_diabetes_keluarga" else k)
 
     kueri = KUERI_STATUS[keadaan["status"]] + [KATA_KUNCI[k] for k in kode]
     dokumen = cari_konteks(kueri)
@@ -278,6 +320,15 @@ SARAN = {
     "kurang_buah": "Konsumsi buah setiap hari sebagai pengganti camilan manis.",
     "kurang_sayur": "Isi setengah piring makan dengan sayur.",
     "alkohol_berat": "Batasi atau hentikan konsumsi alkohol.",
+    "minuman_manis": "Kurangi minuman manis; batas gula maksimal 50 gram "
+                     "(4 sendok makan) per hari.",
+    "sering_gorengan": "Kurangi gorengan; batas lemak maksimal 67 gram "
+                       "(5 sendok makan minyak) per hari.",
+    "banyak_duduk": "Selingi duduk lama dengan bergerak, misalnya berjalan kaki "
+                    "atau pekerjaan rumah tangga.",
+    "kurang_tidur": "Biasakan istirahat yang cukup setiap hari.",
+    "sering_stres": "Kelola stres, misalnya dengan aktivitas fisik dan "
+                    "kebiasaan sehat yang rutin.",
 }
 
 SARAN_UMUM = [
@@ -299,6 +350,14 @@ def susun_edukasi(keadaan):
     pesan = [PEMBUKA[status]]
 
     if status == "SEHAT" or not faktor:
+        tambahan = kebiasaan_tambahan(keadaan)
+        if tambahan:
+            pesan = ["Hasil skrining berada pada kategori SEHAT, namun ada beberapa "
+                     "kebiasaan yang sebaiknya diperbaiki."]
+            pesan += [SARAN[k] for k in tambahan if k in SARAN]
+            if "riwayat_diabetes_keluarga" in tambahan:
+                pesan.append("Karena ada riwayat diabetes di keluarga, lakukan "
+                             "pemeriksaan gula darah secara berkala.")
         pesan += SARAN_UMUM
     else:
         dapat_diubah = faktor["kondisi_kesehatan"] + faktor["kebiasaan_hidup"]
@@ -358,7 +417,11 @@ def siapkan_masukan(keadaan):
                 + faktor["faktor_lain"])
         daftar_faktor = ", ".join(NAMA_FAKTOR[k] for k in kode) or "tidak ada"
     else:
+        tambahan = kebiasaan_tambahan(keadaan)
         daftar_faktor = "tidak dianalisis karena status SEHAT"
+        if tambahan:
+            daftar_faktor += ("; namun pasien melaporkan kebiasaan: "
+                              + ", ".join(NAMA_FAKTOR[k] for k in tambahan))
     konteks = "\n\n".join(
         f"[{nomor}] ({k['sumber']})\n{k['isi']}"
         for nomor, k in enumerate(keadaan.get("konteks", []), start=1)
