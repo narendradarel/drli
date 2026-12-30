@@ -3,748 +3,1672 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chatbot Diabetes Risk and Lifestyle Intelligence</title>
+  <title>Glukara · Skrining Risiko Diabetes &amp; Edukasi Gaya Hidup</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
-        }
-      }
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    .bg-grid {
-      background-image: radial-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
+    /* =========================================================
+       Ganti nama website cukup di BRAND (bagian <script> paling bawah)
+       ========================================================= */
+    :root {
+      --bg: #D9CBCA;
+      --card: #F4F0EF;
+      --card-2: #FBF9F8;
+      --ink: #1F1A17;
+      --muted: #6F6661;
+      --line: #E7DFDC;
+      --or: #F28C28;
+      --or-d: #DD7313;
+      --or-s: #FFEBD8;
+      --ok: #2FA36B;
+      --pre: #E9A623;
+      --dia: #E4533F;
+      --rev: #7B7F99;
+      --radius: 32px;
+      --shadow: 0 18px 50px -18px rgba(70, 40, 30, .28);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink);
+      background: radial-gradient(1200px 700px at 10% -10%, #E8DCDB 0, transparent 60%),
+                  radial-gradient(900px 600px at 110% 30%, #E3D3D1 0, transparent 60%), var(--bg);
+      -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+    button, input, select { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 22px; }
+
+    /* scroll progress */
+    #progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--or), #FFB36B); z-index: 100; border-radius: 0 3px 3px 0; }
+
+    /* ---------- buttons ---------- */
+    .btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+      font-weight: 700; font-size: 15px; padding: 16px 28px; border-radius: 999px; transition: transform .35s var(--ease), box-shadow .35s var(--ease), background .25s; }
+    .btn svg { width: 20px; height: 20px; flex: none; }
+    .btn-or { background: var(--or); color: #fff; box-shadow: 0 12px 26px -10px rgba(242, 140, 40, .8); }
+    .btn-or:hover { background: var(--or-d); box-shadow: 0 16px 32px -10px rgba(242, 140, 40, .9); }
+    .btn-white { background: #fff; color: var(--ink); box-shadow: 0 10px 24px -14px rgba(60, 30, 20, .35); }
+    .btn-white:hover { box-shadow: 0 14px 30px -14px rgba(60, 30, 20, .45); }
+    .btn:active { transform: scale(.96); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .ripple { position: absolute; border-radius: 50%; transform: scale(0); background: rgba(255, 255, 255, .55); animation: ripple .65s ease-out; pointer-events: none; }
+    @keyframes ripple { to { transform: scale(3.2); opacity: 0; } }
+
+    /* ---------- HERO ---------- */
+    .hero { position: relative; margin: 34px auto 0; max-width: 1280px; min-height: 760px; border-radius: 36px; overflow: hidden;
+      background: radial-gradient(700px 520px at 74% 40%, #FFFFFF 0, rgba(255,255,255,0) 70%), var(--card); box-shadow: var(--shadow); isolation: isolate; }
+    .hero .arc { position: absolute; border-radius: 50%; border: 90px solid rgba(255,255,255,.45); z-index: -1; animation: drift 18s ease-in-out infinite alternate; }
+    .hero .arc.a1 { width: 900px; height: 900px; right: -320px; top: -360px; }
+    .hero .arc.a2 { width: 700px; height: 700px; left: -380px; bottom: -420px; border-width: 70px; animation-duration: 22s; }
+    @keyframes drift { to { transform: translate(-40px, 30px) rotate(8deg); } }
+
+    nav.top { display: flex; align-items: center; justify-content: space-between; padding: 34px 56px 0; position: relative; z-index: 5; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px; letter-spacing: -.02em; }
+    .logo-mark { width: 34px; height: 34px; animation: spinSlow 14s linear infinite; }
+    .logo small { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: .04em; margin-top: -3px; }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .navlinks { display: flex; gap: 6px; }
+    .navlinks a { position: relative; font-weight: 600; font-size: 15px; padding: 8px 12px; border-radius: 999px; transition: background .25s; }
+    .navlinks a::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 0; height: 2px; background: var(--or); border-radius: 2px; transition: width .3s var(--ease), left .3s var(--ease); }
+    .navlinks a:hover::after, .navlinks a.active::after { width: 40%; left: 30%; }
+    .navlinks a:hover { background: rgba(255,255,255,.6); }
+
+    .hero-grid { display: grid; grid-template-columns: 1.02fr 1fr; padding: 0 56px; position: relative; }
+    .hero-left { padding-top: 92px; position: relative; z-index: 3; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; background: #fff; border-radius: 999px; padding: 7px 14px 7px 8px; font-size: 13px; font-weight: 600; color: var(--muted); box-shadow: 0 8px 20px -14px rgba(60,30,20,.4); margin-bottom: 22px; }
+    .eyebrow .pulse { width: 22px; height: 22px; border-radius: 50%; background: var(--or-s); display: grid; place-items: center; }
+    .eyebrow .pulse i { width: 8px; height: 8px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 0 rgba(242,140,40,.6); animation: ping 1.8s infinite; }
+    @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(242,140,40,0); } 100% { box-shadow: 0 0 0 0 rgba(242,140,40,0); } }
+    h1.headline { font-size: clamp(42px, 5.6vw, 78px); line-height: 1.02; letter-spacing: -.035em; margin: 0; font-weight: 800; }
+    h1.headline .l2 { font-weight: 700; display: block; }
+    h1.headline .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+    h1.headline .w > span { display: inline-block; transform: translateY(105%); animation: wordUp .9s var(--ease) forwards; }
+    h1.headline .hl { color: var(--or); position: relative; }
+    h1.headline .hl svg { position: absolute; left: -2%; bottom: -6px; width: 104%; height: 16px; }
+    h1.headline .hl svg path { stroke-dasharray: 320; stroke-dashoffset: 320; animation: draw 1.1s 1.2s var(--ease) forwards; }
+    @keyframes wordUp { to { transform: translateY(0); } }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .sub { font-size: 20px; line-height: 1.5; color: var(--muted); font-weight: 500; max-width: 560px; margin: 26px 0 34px; opacity: 0; animation: fadeUp .8s .65s var(--ease) forwards; }
+    .cta { display: flex; gap: 18px; flex-wrap: wrap; opacity: 0; animation: fadeUp .8s .8s var(--ease) forwards; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+    .tiles { display: flex; gap: 22px; margin: 96px 0 56px; }
+    .tile { width: 176px; text-align: center; opacity: 0; animation: popIn .7s var(--ease) forwards; }
+    .tile:nth-child(1) { animation-delay: 1s; } .tile:nth-child(2) { animation-delay: 1.12s; } .tile:nth-child(3) { animation-delay: 1.24s; }
+    .tile .box { height: 176px; border-radius: 30px; background: linear-gradient(160deg, #FBF9F8, #F1ECEA); box-shadow: inset 0 1px 0 #fff, 0 14px 30px -18px rgba(60,30,20,.4);
+      display: grid; place-items: center; transition: transform .45s var(--ease), box-shadow .45s var(--ease); cursor: pointer; transform-style: preserve-3d; }
+    .tile .box svg { width: 104px; height: 104px; transition: transform .5s var(--ease); }
+    .tile:hover .box { transform: translateY(-8px); box-shadow: inset 0 1px 0 #fff, 0 22px 40px -18px rgba(60,30,20,.5); }
+    .tile:hover .box svg { transform: scale(1.1) rotate(-6deg); }
+    .tile p { font-weight: 700; font-size: 16px; margin: 16px 0 0; line-height: 1.3; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(26px) scale(.9); } to { opacity: 1; transform: none; } }
+
+    .hero-right { position: relative; min-height: 700px; }
+    .mascot-wrap { position: absolute; left: 50%; top: 40px; width: 420px; transform: translateX(-46%); z-index: 2; cursor: pointer; }
+    .mascot-svg { width: 100%; display: block; overflow: visible; }
+    .m-float { animation: float 4.5s ease-in-out infinite; transform-origin: center; }
+    .m-shadow { animation: shadowPulse 4.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+    @keyframes shadowPulse { 0%, 100% { transform: scaleX(1); opacity: .16; } 50% { transform: scaleX(.82); opacity: .09; } }
+    .m-eye { transform-box: fill-box; transform-origin: center; animation: blink 5.2s infinite; }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .m-wave { transform-box: fill-box; transform-origin: 12% 85%; animation: wave 2.6s ease-in-out infinite; }
+    @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-18deg); } 20%, 40% { transform: rotate(8deg); } }
+    .m-leaf { transform-box: fill-box; transform-origin: 0% 100%; animation: leaf 3.2s ease-in-out infinite; }
+    @keyframes leaf { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+    .mascot-wrap.jump .m-float { animation: jump .7s var(--ease); }
+    @keyframes jump { 0% { transform: translateY(0) scale(1,1); } 20% { transform: translateY(6px) scale(1.06,.92); } 50% { transform: translateY(-46px) scale(.96,1.05); } 80% { transform: translateY(0) scale(1.04,.96); } 100% { transform: translateY(0); } }
+    .m-mouth { transition: d .3s; }
+
+    .bubble { position: absolute; left: -40px; top: 40px; max-width: 230px; background: #fff; border-radius: 22px 22px 22px 6px; padding: 14px 16px; font-size: 14px; font-weight: 600; line-height: 1.4;
+      box-shadow: 0 16px 34px -16px rgba(60,30,20,.45); transform-origin: bottom left; animation: bubbleIn .55s 1.6s var(--ease) both; z-index: 4; }
+    .bubble small { display: block; color: var(--or-d); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 3px; }
+    .bubble.swap { animation: bubbleSwap .45s var(--ease); }
+    @keyframes bubbleIn { from { opacity: 0; transform: scale(.5) translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes bubbleSwap { 0% { transform: scale(1); } 40% { transform: scale(.86) rotate(-3deg); } 100% { transform: scale(1); } }
+    .sparkle { position: absolute; width: 22px; height: 22px; color: var(--or); animation: twinkle 2.4s ease-in-out infinite; z-index: 1; }
+    @keyframes twinkle { 0%, 100% { transform: scale(.4) rotate(0); opacity: .2; } 50% { transform: scale(1) rotate(90deg); opacity: 1; } }
+
+    .float-chip { position: absolute; z-index: 4; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border-radius: 18px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 700; box-shadow: 0 14px 30px -16px rgba(60,30,20,.45); animation: chipFloat 5s ease-in-out infinite; }
+    .float-chip .ic { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; }
+    .float-chip span small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+    @keyframes chipFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+    /* phones */
+    .phones { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+    .phone { position: absolute; width: 250px; height: 500px; background: #fff; border-radius: 40px; padding: 14px; box-shadow: 0 30px 60px -24px rgba(60,30,20,.55), inset 0 0 0 7px #F4F1F0;
+      transition: transform .6s var(--ease); }
+    .phone .notch { width: 92px; height: 26px; background: #141414; border-radius: 20px; margin: 4px auto 10px; }
+    .phone .bar { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; padding: 0 14px; margin-top: -32px; margin-bottom: 18px; }
+    .ph1 { left: 4%; bottom: -150px; --r: -32deg; transform: rotate(var(--r)); }
+    .ph2 { right: -6%; bottom: -120px; --r: -24deg; transform: rotate(var(--r)); }
+    .ph-in { padding: 6px 12px; }
+    .ph-hi { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
+    .ph-hi .av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #FFD3A8, var(--or)); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; }
+    .ph-hi small { display: block; font-size: 10px; color: var(--muted); font-weight: 600; }
+    .ph-hi b { font-size: 13px; }
+    .ph-card { background: var(--card-2); border-radius: 20px; padding: 12px; margin-bottom: 10px; box-shadow: 0 8px 20px -16px rgba(0,0,0,.3); }
+    .ph-card .row { display: flex; align-items: center; gap: 10px; }
+    .ph-card .drop { width: 42px; height: 42px; border-radius: 14px; background: #E8F6EE; display: grid; place-items: center; font-size: 20px; }
+    .ph-card h5 { margin: 0; font-size: 13px; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .tag.ok { background: #E3F5EB; color: #1D7A4D; } .tag.or { background: var(--or-s); color: #A9530A; }
+    .ph-card p { margin: 8px 0 0; font-size: 10.5px; color: var(--muted); line-height: 1.4; font-style: italic; }
+    .ph-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ph-mini div { background: var(--card-2); border-radius: 16px; padding: 10px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .ph-mini b { display: block; font-size: 18px; color: var(--ink); }
+    .ph-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .ph-tabs span { font-size: 10.5px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: var(--card-2); color: var(--muted); }
+    .ph-tabs span.on { background: var(--or); color: #fff; }
+    .ph-chart { display: flex; align-items: flex-end; justify-content: space-between; height: 170px; padding: 10px 6px 0; border-bottom: 1px dashed var(--line); }
+    .ph-chart .b { width: 26px; border-radius: 10px; background: #EDE6E3; height: 12%; position: relative; animation: grow 1.6s var(--ease) forwards; }
+    .ph-chart .b.hi { background: linear-gradient(180deg, #FFB36B, var(--or)); }
+    .ph-chart .b em { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 9.5px; font-weight: 800; background: #1F1A17; color: #fff; padding: 2px 6px; border-radius: 8px; white-space: nowrap; opacity: 0; animation: fadeUp .5s 1.7s forwards; }
+    @keyframes grow { from { height: 6%; } to { height: var(--h); } }
+    .ph-labels { display: flex; justify-content: space-between; font-size: 9px; font-weight: 700; color: var(--muted); padding: 6px 2px 0; }
+
+    /* ---------- marquee ---------- */
+    .marquee { margin: 34px auto 0; max-width: 1280px; overflow: hidden; border-radius: 999px; background: var(--ink); color: #fff; padding: 16px 0; position: relative; }
+    .marquee::before, .marquee::after { content: ""; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2; }
+    .marquee::before { left: 0; background: linear-gradient(90deg, var(--ink), transparent); }
+    .marquee::after { right: 0; background: linear-gradient(-90deg, var(--ink), transparent); }
+    .marquee .track { display: flex; gap: 46px; width: max-content; animation: marquee 38s linear infinite; font-weight: 600; font-size: 15px; }
+    .marquee:hover .track { animation-play-state: paused; }
+    .marquee .track span { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+    .marquee .track span::before { content: "✦"; color: var(--or); }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* ---------- sections ---------- */
+    section.panel { margin: 34px auto 0; max-width: 1280px; background: var(--card); border-radius: 36px; padding: 72px 56px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 44px; flex-wrap: wrap; }
+    .kicker { display: inline-block; font-size: 13px; font-weight: 800; color: var(--or-d); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
+    h2 { font-size: clamp(32px, 3.6vw, 50px); letter-spacing: -.03em; line-height: 1.05; margin: 0; font-weight: 800; }
+    .sec-head p { max-width: 430px; color: var(--muted); font-size: 16.5px; line-height: 1.55; margin: 0; font-weight: 500; }
+    .reveal { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal.d1 { transition-delay: .1s; } .reveal.d2 { transition-delay: .2s; } .reveal.d3 { transition-delay: .3s; } .reveal.d4 { transition-delay: .4s; }
+
+    /* how it works */
+    .scen { display: inline-flex; background: #fff; border-radius: 999px; padding: 6px; gap: 4px; box-shadow: 0 10px 24px -16px rgba(60,30,20,.4); position: relative; }
+    .scen button { position: relative; z-index: 1; border: 0; background: transparent; cursor: pointer; font-weight: 700; font-size: 14px; padding: 11px 18px; border-radius: 999px; color: var(--muted); transition: color .3s; }
+    .scen button.on { color: #fff; }
+    .scen .pill { position: absolute; top: 6px; bottom: 6px; border-radius: 999px; background: var(--or); transition: left .45s var(--ease), width .45s var(--ease); }
+    .flow { display: grid; grid-template-columns: 1fr 48px 1fr 48px 1fr 48px 1fr 48px 1fr; align-items: stretch; margin-top: 38px; }
+    .node { background: #fff; border-radius: 26px; padding: 22px 18px; position: relative; transition: transform .5s var(--ease), opacity .4s, box-shadow .5s, filter .4s; box-shadow: 0 12px 28px -20px rgba(60,30,20,.5); }
+    .node .ni { width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; margin-bottom: 14px; font-size: 24px; transition: transform .5s var(--ease); }
+    .node h4 { margin: 0 0 4px; font-size: 16.5px; letter-spacing: -.01em; }
+    .node .code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; color: var(--muted); background: var(--card); padding: 2px 7px; border-radius: 6px; display: inline-block; margin: 2px 2px 0 0; }
+    .node p { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 10px 0 0; }
+    .node.dim { transform: scale(.96); background: rgba(255,255,255,.55); box-shadow: none; }
+    .node.dim > *:not(.skip) { opacity: .35; filter: grayscale(1); }
+    .node.lit { box-shadow: 0 0 0 3px var(--or), 0 18px 40px -18px rgba(242,140,40,.7); transform: translateY(-6px); }
+    .node.lit .ni { transform: scale(1.12) rotate(-6deg); }
+    .node .skip { position: absolute; top: -12px; right: 14px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; opacity: 0; transform: translateY(6px) scale(.8); transition: .35s var(--ease); }
+    .node.skipped .skip { opacity: 1; transform: none; }
+    .conn { position: relative; align-self: center; height: 4px; margin: 0 4px; border-radius: 4px; background: repeating-linear-gradient(90deg, #E0D5D2 0 8px, transparent 8px 14px); }
+    .conn::after { content: ""; position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(90deg, var(--or), #FFB36B); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+    .conn.lit::after { transform: scaleX(1); }
+    .conn.dim { opacity: .3; }
+    .branch { grid-column: 3; display: flex; flex-direction: column; align-items: center; }
+    .vconn { width: 4px; height: 40px; border-radius: 4px; background: repeating-linear-gradient(180deg, #E0D5D2 0 8px, transparent 8px 14px); position: relative; }
+    .vconn::after { content: ""; position: absolute; inset: 0; background: var(--rev); transform: scaleY(0); transform-origin: top; transition: transform .45s var(--ease); border-radius: 4px; }
+    .vconn.lit::after { transform: scaleY(1); }
+    .branch .node { width: 100%; }
+    .flow-note { margin-top: 30px; background: #fff; border-radius: 22px; padding: 18px 22px; display: flex; gap: 14px; align-items: center; font-size: 15px; line-height: 1.5; box-shadow: 0 10px 24px -18px rgba(60,30,20,.4); }
+    .flow-note .ic { width: 42px; height: 42px; flex: none; border-radius: 14px; background: var(--or-s); display: grid; place-items: center; font-size: 20px; }
+    .flow-note b { color: var(--or-d); }
+
+    /* ---------- relay (estafet berkas pasien) ---------- */
+    .relay-box { background: #fff; border-radius: 30px; padding: 22px 26px 20px; margin-top: 28px; box-shadow: 0 16px 34px -24px rgba(60,30,20,.5); }
+    .relay-box.collapsible { display: none; margin: 0 0 26px; }
+    .relay-box.collapsible.open { display: block; animation: fadeUp .5s var(--ease); }
+    .relay-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+    .relay-head b { font-size: 16px; }
+    .relay-head b small { font-weight: 600; color: var(--muted); font-size: 13px; margin-left: 6px; }
+    .relay-btn { border: 0; background: var(--card); border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer; transition: background .25s, transform .3s var(--ease); }
+    .relay-btn:hover { background: var(--or-s); transform: translateY(-2px); }
+    .relay-svg { width: 100%; display: block; overflow: visible; }
+    .relay-svg text { font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+    .r-t { font-size: 14px; font-weight: 700; fill: var(--ink); }
+    .r-lab { font-size: 15px; font-weight: 800; fill: var(--ink); }
+    .r-lab2 { font-size: 12.5px; font-weight: 600; fill: var(--muted); }
+    .r-bt { font-size: 14px; font-weight: 700; fill: #fff; }
+    .r-fl { font-size: 10px; font-weight: 800; fill: #8A5A12; }
+    .r-mt { font-size: 10.5px; font-weight: 800; letter-spacing: .03em; }
+    .r-glow { opacity: 0; transition: opacity .45s; }
+    .r-st { transition: opacity .45s; }
+    .r-st.on .r-glow { opacity: 1; }
+    .r-char, .r-lab, .r-lab2, .r-pg { transition: opacity .45s; }
+    .r-st.off .r-char, .r-st.off .r-lab, .r-st.off .r-lab2, .r-pg.off { opacity: .3; }
+    .r-char { animation: float 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .r-st[data-i="1"] .r-char { animation-delay: -1.3s; } .r-st[data-i="2"] .r-char { animation-delay: -2.6s; }
+    .r-st.on .r-char { animation: bob .6s ease-in-out infinite; }
+    .relay.moving .r-dash { animation: beltMove .45s linear infinite; }
+    @keyframes beltMove { to { stroke-dashoffset: -30; } }
+    .relay-foot { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 8px; padding-top: 14px; border-top: 1px dashed var(--line); }
+    .relay-cap { font-weight: 700; font-size: 14.5px; display: flex; gap: 10px; align-items: center; min-height: 28px; }
+    .relay-cap code { font-family: ui-monospace, Menlo, monospace; background: var(--ink); color: #fff; padding: 4px 9px; border-radius: 8px; font-size: 12px; }
+    .relay-cap .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 0 rgba(242,140,40,.6); animation: ping 1.8s infinite; flex: none; }
+    .relay-state { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .relay-state em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+    .relay-state span { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; padding: 5px 9px; border-radius: 8px; background: var(--card); color: var(--muted); transition: background .35s, color .35s, transform .35s var(--ease), opacity .35s; }
+    .relay-state span.on { background: var(--or); color: #fff; transform: translateY(-2px); }
+    .relay-state span.skip { text-decoration: line-through; opacity: .45; }
+    .node.cur { animation: nodePulse 1s ease-in-out infinite; }
+    @keyframes nodePulse { 50% { box-shadow: 0 0 0 6px rgba(242,140,40,.25), 0 18px 40px -18px rgba(242,140,40,.7); } }
+    .r-wait { text-align: center; padding: 60px 10px; color: var(--muted); font-weight: 600; }
+    .r-wait svg { width: 120px; animation: bob .8s ease-in-out infinite; }
+    .r-wait b { display: block; color: var(--ink); font-size: 18px; margin: 14px 0 4px; }
+
+    /* stats */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 34px; }
+    .stat { background: var(--ink); color: #fff; border-radius: 28px; padding: 26px; position: relative; overflow: hidden; }
+    .stat::after { content: ""; position: absolute; width: 140px; height: 140px; border-radius: 50%; right: -40px; top: -40px; background: radial-gradient(circle, rgba(242,140,40,.45), transparent 70%); }
+    .stat b { font-size: 40px; letter-spacing: -.03em; display: block; }
+    .stat span { font-size: 14px; color: #CFC6C2; font-weight: 500; }
+
+    /* screening */
+    .scr-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 26px; align-items: start; }
+    .fcard, .rcard { background: #fff; border-radius: 30px; padding: 28px; box-shadow: 0 16px 34px -24px rgba(60,30,20,.5); }
+    .rcard { position: sticky; top: 24px; min-height: 560px; overflow: hidden; }
+    .fgroup { margin-bottom: 22px; }
+    .flabel { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .flabel small { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 14px; }
+    .inp { width: 100%; border: 2px solid var(--line); background: var(--card-2); border-radius: 16px; padding: 13px 14px; font-size: 15px; font-weight: 600; color: var(--ink); transition: border-color .25s, box-shadow .25s, background .25s; outline: none; }
+    .inp:focus { border-color: var(--or); background: #fff; box-shadow: 0 0 0 5px rgba(242,140,40,.15); }
+    .id-auto { display: flex; align-items: center; gap: 10px; height: 50px; border: 2px dashed #E2D6D2; background: var(--card-2); border-radius: 16px; padding: 0 14px; overflow: hidden; }
+    .id-auto .id-ic { width: 26px; height: 26px; border-radius: 8px; background: var(--or-s); color: var(--or-d); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
+    .id-auto b { font-family: ui-monospace, Menlo, monospace; font-size: 15px; letter-spacing: .02em; white-space: nowrap; }
+    .id-auto b.flip { animation: idFlip .5s var(--ease); }
+    .id-auto.sample { border-style: solid; border-color: var(--or); }
+    @keyframes idFlip { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sample { display: flex; align-items: center; gap: 14px; background: var(--or-s); border-radius: 20px; padding: 14px 16px; margin-bottom: 24px; }
+    .sample .ic { font-size: 22px; }
+    .sample div { flex: 1; font-size: 13px; color: #8A4A10; font-weight: 600; line-height: 1.35; }
+    .sample div b { display: block; color: var(--ink); font-size: 14px; }
+    .sample select { border: 0; border-radius: 12px; padding: 10px 12px; font-weight: 600; font-size: 13px; max-width: 240px; background: #fff; cursor: pointer; }
+    .seg { display: flex; background: var(--card-2); border: 2px solid var(--line); border-radius: 16px; padding: 4px; position: relative; }
+    .seg label { flex: 1; text-align: center; cursor: pointer; padding: 9px 6px; font-weight: 700; font-size: 14px; border-radius: 12px; position: relative; z-index: 1; color: var(--muted); transition: color .25s; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg input:checked + span { color: #fff; }
+    .seg .knob { position: absolute; top: 4px; bottom: 4px; width: calc(50% - 4px); left: 4px; background: var(--ink); border-radius: 12px; transition: left .35s var(--ease); }
+    .seg.p .knob { left: 50%; }
+    .bmi-help { font-size: 12.5px; color: var(--or-d); font-weight: 700; background: none; border: 0; cursor: pointer; padding: 0; }
+    .bmi-calc { display: none; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-top: 10px; align-items: center; animation: fadeUp .35s var(--ease); }
+    .bmi-calc.show { display: grid; }
+    .bmi-calc button { border: 0; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px 16px; font-weight: 700; cursor: pointer; }
+    .bmi-scale { height: 8px; border-radius: 8px; margin-top: 12px; background: linear-gradient(90deg, #7CC6E8 0 15%, #59C08A 15% 45%, #F2C14B 45% 62%, #EF7A4C 62% 100%); position: relative; }
+    .bmi-scale i { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); transform: translate(-50%, -50%); transition: left .5s var(--ease); }
+    .bmi-scale-l { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 6px; }
+    .faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .faces label { cursor: pointer; text-align: center; border: 2px solid var(--line); background: var(--card-2); border-radius: 16px; padding: 10px 4px 8px; transition: .3s var(--ease); }
+    .faces label span { font-size: 24px; display: block; transition: transform .35s var(--ease); }
+    .faces label small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+    .faces input { position: absolute; opacity: 0; pointer-events: none; }
+    .faces label:has(input:checked) { border-color: var(--or); background: var(--or-s); transform: translateY(-3px); }
+    .faces label:has(input:checked) span { transform: scale(1.2); }
+    .toggles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tg { display: flex; align-items: center; gap: 12px; border: 2px solid var(--line); background: var(--card-2); border-radius: 18px; padding: 11px 12px; cursor: pointer; transition: border-color .3s, background .3s, transform .3s var(--ease); user-select: none; }
+    .tg:hover { transform: translateY(-2px); }
+    .tg .e { font-size: 20px; width: 36px; height: 36px; border-radius: 12px; background: #fff; display: grid; place-items: center; flex: none; transition: transform .4s var(--ease); }
+    .tg .t { flex: 1; font-weight: 700; font-size: 13.5px; line-height: 1.25; }
+    .tg .t small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .tg input { position: absolute; opacity: 0; pointer-events: none; }
+    .sw { width: 44px; height: 26px; border-radius: 999px; background: #DCD3D0; position: relative; flex: none; transition: background .3s; }
+    .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.2); transition: left .35s var(--ease); }
+    .tg:has(input:checked) { border-color: var(--or); background: var(--or-s); }
+    .tg:has(input:checked) .sw { background: var(--or); }
+    .tg:has(input:checked) .sw::after { left: 21px; }
+    .tg:has(input:checked) .e { transform: rotate(-10deg) scale(1.1); }
+    .fsubmit { display: flex; gap: 12px; margin-top: 26px; align-items: center; }
+    .fsubmit .btn { flex: 1; justify-content: center; }
+    .fsubmit .reset { border: 0; background: var(--card); width: 54px; height: 54px; border-radius: 50%; cursor: pointer; font-size: 18px; transition: transform .5s var(--ease); }
+    .fsubmit .reset:hover { transform: rotate(-180deg); }
+
+    /* result card states */
+    .r-empty { text-align: center; padding: 30px 10px; }
+    .r-empty svg { width: 170px; animation: float 4.5s ease-in-out infinite; }
+    .r-empty h3 { font-size: 22px; margin: 18px 0 8px; letter-spacing: -.02em; }
+    .r-empty p { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 0 auto; max-width: 340px; }
+    .r-loading h3 { font-size: 20px; margin: 0 0 22px; }
+    .steps { list-style: none; padding: 0; margin: 0; position: relative; }
+    .steps::before { content: ""; position: absolute; left: 21px; top: 20px; bottom: 20px; width: 3px; background: var(--line); border-radius: 3px; }
+    .steps li { display: flex; gap: 16px; align-items: center; padding: 10px 0; position: relative; opacity: .4; transition: opacity .4s; }
+    .steps li .dot { width: 45px; height: 45px; border-radius: 15px; background: var(--card); display: grid; place-items: center; font-size: 20px; flex: none; z-index: 1; transition: background .4s, transform .4s var(--ease); }
+    .steps li b { display: block; font-size: 15px; } .steps li small { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+    .steps li.run { opacity: 1; } .steps li.run .dot { background: var(--or-s); animation: bob .8s ease-in-out infinite; }
+    .steps li.done { opacity: 1; } .steps li.done .dot { background: #E3F5EB; }
+    .steps li.skip { opacity: .3; } .steps li.skip b { text-decoration: line-through; }
+    @keyframes bob { 50% { transform: translateY(-4px) scale(1.06); } }
+
+    .r-top { display: flex; gap: 22px; align-items: center; }
+    .gauge { width: 150px; height: 150px; position: relative; flex: none; }
+    .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .gauge .val { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+    .gauge .val b { font-size: 32px; letter-spacing: -.03em; display: block; line-height: 1; }
+    .gauge .val small { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .status-badge { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .06em; padding: 7px 14px; border-radius: 999px; margin-bottom: 10px; }
+    .r-top h3 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.02em; line-height: 1.2; }
+    .r-top p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .probs { margin-top: 24px; display: grid; gap: 11px; }
+    .prob { display: grid; grid-template-columns: 110px 1fr 52px; gap: 12px; align-items: center; font-size: 13px; font-weight: 700; }
+    .prob .tr { height: 12px; border-radius: 12px; background: var(--card); overflow: hidden; }
+    .prob .tr i { display: block; height: 100%; width: 0; border-radius: 12px; transition: width 1.2s var(--ease); }
+    .prob span:last-child { text-align: right; }
+    .path { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; align-items: center; }
+    .path .n { font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 600; background: var(--card); padding: 5px 9px; border-radius: 8px; opacity: 0; animation: fadeUp .4s var(--ease) forwards; }
+    .path .a { color: var(--or); font-weight: 800; font-size: 12px; opacity: 0; animation: fadeUp .4s var(--ease) forwards; }
+    .rsec { margin-top: 24px; }
+    .rsec h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 12px; background: var(--card); opacity: 0; animation: popIn .45s var(--ease) forwards; }
+    .chip i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .edu { background: var(--card-2); border-radius: 20px; padding: 18px 20px; font-size: 14.5px; line-height: 1.6; max-height: 360px; overflow-y: auto; }
+    .mode { font-size: 11px; font-weight: 800; letter-spacing: .05em; padding: 4px 9px; border-radius: 8px; background: var(--ink); color: #fff; text-transform: none; }
+    .srcs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .src { border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; padding: 8px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--line); transition: .25s var(--ease); text-align: left; }
+    .src:hover { border-color: var(--or); transform: translateY(-2px); }
+    .src em { font-style: normal; width: 20px; height: 20px; border-radius: 6px; background: var(--or); color: #fff; font-size: 11px; display: grid; place-items: center; flex: none; }
+    .r-actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+    .r-actions .btn { padding: 13px 20px; font-size: 14px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 16px; display: flex; gap: 8px; align-items: flex-start; line-height: 1.45; }
+    .shake { animation: shake .5s; }
+    @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    .confetti { position: absolute; width: 9px; height: 14px; top: -10px; border-radius: 3px; animation: fall 1.8s ease-in forwards; z-index: 10; pointer-events: none; }
+    @keyframes fall { to { transform: translate(var(--x), 640px) rotate(var(--rot)); opacity: 0; } }
+
+    /* markdown */
+    .md p { margin: 0 0 10px; } .md p:last-child { margin-bottom: 0; }
+    .md ul, .md ol { margin: 6px 0 12px; padding-left: 20px; } .md li { margin-bottom: 5px; }
+    .md strong { font-weight: 700; }
+    .md .h { font-weight: 800; margin: 12px 0 6px; }
+    .md code { background: var(--card); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
+    .md sup.ref { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; font-size: 10px; font-weight: 800; background: var(--or-s); color: #A9530A; border-radius: 6px; vertical-align: 2px; margin: 0 1px; cursor: pointer; }
+    .md table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; font-size: 13px; background: #fff; border-radius: 12px; overflow: hidden; }
+    .md th { background: var(--ink); color: #fff; text-align: left; padding: 8px 10px; font-weight: 700; }
+    .md td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+    /* chat */
+    .chat-grid { display: grid; grid-template-columns: 340px 1fr; gap: 26px; }
+    .chat-side { display: flex; flex-direction: column; gap: 14px; }
+    .chat-side .intro { background: var(--ink); color: #fff; border-radius: 28px; padding: 26px; position: relative; overflow: hidden; }
+    .chat-side .intro svg { width: 92px; position: absolute; right: -6px; bottom: -14px; transform: rotate(-12deg); }
+    .chat-side .intro h3 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.02em; }
+    .chat-side .intro p { margin: 0; color: #CFC6C2; font-size: 14px; line-height: 1.5; max-width: 210px; }
+    .sugg { border: 0; text-align: left; cursor: pointer; background: #fff; border-radius: 20px; padding: 16px 18px; display: flex; gap: 12px; align-items: center; font-weight: 700; font-size: 14px; box-shadow: 0 10px 24px -20px rgba(60,30,20,.5); transition: transform .35s var(--ease), box-shadow .35s; }
+    .sugg:hover { transform: translateX(6px); box-shadow: 0 14px 30px -18px rgba(60,30,20,.5); }
+    .sugg .e { width: 40px; height: 40px; border-radius: 13px; background: var(--or-s); display: grid; place-items: center; font-size: 19px; flex: none; }
+    .sugg small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    .chat { background: #fff; border-radius: 30px; display: flex; flex-direction: column; height: 640px; overflow: hidden; box-shadow: 0 16px 34px -24px rgba(60,30,20,.5); }
+    .chat-head { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+    .chat-head .av { width: 44px; height: 44px; border-radius: 15px; background: var(--or-s); display: grid; place-items: center; }
+    .chat-head .av svg { width: 34px; }
+    .chat-head b { display: block; font-size: 16px; }
+    .chat-head small { font-size: 12px; color: var(--ok); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .chat-head small i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: ping 1.8s infinite; box-shadow: 0 0 0 0 rgba(47,163,107,.6); }
+    .chat-head .new { margin-left: auto; border: 0; background: var(--card); padding: 9px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .ctx { display: none; align-items: center; gap: 10px; padding: 10px 22px; background: var(--or-s); font-size: 13px; font-weight: 600; color: #8A4A10; }
+    .ctx.show { display: flex; }
+    .ctx span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ctx button { border: 0; background: #fff; border-radius: 999px; padding: 5px 11px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    #chatBox { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(180deg, #fff, var(--card-2)); scroll-behavior: smooth; }
+    .msg { display: flex; gap: 10px; max-width: 86%; animation: msgIn .45s var(--ease); }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+    .msg.me { align-self: flex-end; }
+    .msg .bub { padding: 13px 16px; border-radius: 20px; font-size: 14.5px; line-height: 1.55; min-width: 0; overflow-wrap: anywhere; }
+    .msg.me .bub { background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+    .msg.bot .bub { background: var(--card); border-top-left-radius: 6px; }
+    .msg.bot .av { width: 32px; height: 32px; border-radius: 11px; background: var(--or-s); flex: none; display: grid; place-items: center; }
+    .msg.bot .av svg { width: 24px; }
+    .msg .srcs { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #DCD3D0; }
+    .typing { display: inline-flex; gap: 5px; padding: 4px 2px; }
+    .typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--or); animation: bounce 1s infinite; }
+    .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-6px); opacity: 1; } }
+    .welcome { text-align: center; margin: auto; max-width: 360px; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+    .welcome svg { width: 110px; animation: float 4.5s ease-in-out infinite; }
+    .welcome b { display: block; color: var(--ink); font-size: 18px; margin: 10px 0 4px; }
+    .composer { display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--line); }
+    .composer input { flex: 1; border: 2px solid var(--line); background: var(--card-2); border-radius: 999px; padding: 14px 20px; font-size: 14.5px; font-weight: 500; outline: none; transition: border-color .25s, box-shadow .25s; }
+    .composer input:focus { border-color: var(--or); box-shadow: 0 0 0 5px rgba(242,140,40,.15); background: #fff; }
+    .composer .btn { padding: 0 22px; }
+
+    /* footer */
+    footer { max-width: 1280px; margin: 34px auto 34px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding: 0 12px; color: #5E5450; font-size: 13.5px; font-weight: 600; }
+    footer .stack { display: flex; gap: 8px; flex-wrap: wrap; }
+    footer .stack span { background: rgba(255,255,255,.6); padding: 6px 12px; border-radius: 999px; font-size: 12px; }
+
+    /* modal */
+    .modal { position: fixed; inset: 0; background: rgba(31, 26, 23, .45); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 90; }
+    .modal.show { display: flex; animation: fadeIn .25s; }
+    .modal .box { background: #fff; border-radius: 28px; width: 100%; max-width: 640px; max-height: 82vh; display: flex; flex-direction: column; overflow: hidden; animation: popIn .4s var(--ease); }
+    .modal .mh { padding: 20px 24px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); }
+    .modal .mh div { flex: 1; min-width: 0; } .modal .mh b { display: block; font-size: 16px; } .modal .mh small { color: var(--muted); font-size: 12.5px; }
+    .modal .mh button { border: 0; background: var(--card); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+    .modal .mb { padding: 22px 24px; overflow-y: auto; font-size: 14px; line-height: 1.65; white-space: pre-line; color: #3D3532; }
+    @keyframes fadeIn { from { opacity: 0; } }
+
+    #toTop { position: fixed; right: 22px; bottom: 22px; width: 50px; height: 50px; border-radius: 50%; border: 0; background: var(--or); color: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 12px 26px -10px rgba(242,140,40,.8); opacity: 0; transform: translateY(20px) scale(.8); transition: .4s var(--ease); z-index: 80; }
+    #toTop.show { opacity: 1; transform: none; }
+
+    /* responsive */
+    @media (max-width: 1100px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-left { padding-top: 60px; }
+      .tiles { margin: 54px 0 20px; }
+      .hero-right { min-height: 620px; }
+      .flow { grid-template-columns: 1fr; gap: 0; }
+      .conn { width: 4px; height: 34px; justify-self: center; margin: 4px 0; background: repeating-linear-gradient(180deg, #E0D5D2 0 8px, transparent 8px 14px); }
+      .conn::after { transform: scaleY(0); transform-origin: top; background: linear-gradient(180deg, var(--or), #FFB36B); }
+      .conn.lit::after { transform: scaleY(1); }
+      .branch { grid-column: 1; grid-row: 4; margin-bottom: 8px; }
+      .scr-grid, .chat-grid { grid-template-columns: 1fr; }
+      .rcard { position: relative; top: 0; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      nav.top { padding: 22px 22px 0; } .navlinks { display: none; }
+      .hero, .marquee, section.panel { margin-left: 10px; margin-right: 10px; } .hero { margin-top: 12px; }
+      .hero-grid { padding: 0 22px; } section.panel { padding: 48px 22px; border-radius: 28px; }
+      .tiles { gap: 10px; } .tile { width: auto; flex: 1; } .tile .box { height: 110px; border-radius: 22px; } .tile .box svg { width: 66px; height: 66px; } .tile p { font-size: 13px; }
+      .mascot-wrap { width: 300px; } .phone { width: 200px; height: 400px; } .hero-right { min-height: 520px; }
+      .row3, .toggles { grid-template-columns: 1fr; } .bubble { left: -10px; top: -10px; }
+      .float-chip { display: none; }
+      .sub { font-size: 17px; }
+      .prob { grid-template-columns: 90px 1fr 46px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      h1.headline .w > span { transform: none; }
     }
   </style>
 </head>
-<body class="bg-[#FAFAFB] bg-grid text-zinc-900 font-sans antialiased min-h-screen flex flex-col">
+<body>
+  <div id="progress"></div>
 
-  <!-- Top Navbar -->
-  <header class="bg-white/85 backdrop-blur-md border-b border-zinc-200/75 sticky top-0 z-20">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/25">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-          </svg>
-        </div>
-        <div class="leading-tight">
-          <span class="text-sm font-semibold tracking-tight text-zinc-900 block">DRLI Assistant</span>
-          <span class="text-[11px] text-zinc-500 block">Diabetes Risk &amp; Lifestyle Intelligence</span>
-        </div>
-      </div>
+  <!-- ================= SVG SYMBOLS (maskot & ikon) ================= -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <radialGradient id="gBody" cx="36%" cy="34%" r="78%">
+        <stop offset="0" stop-color="#FFCB94" />
+        <stop offset=".5" stop-color="#F8973C" />
+        <stop offset="1" stop-color="#D8660C" />
+      </radialGradient>
+      <linearGradient id="gLeaf" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#3E9E4F" /><stop offset="1" stop-color="#8ED36B" />
+      </linearGradient>
+      <radialGradient id="gCheek"><stop offset="0" stop-color="#FF6F6F" stop-opacity=".55" /><stop offset="1" stop-color="#FF6F6F" stop-opacity="0" /></radialGradient>
+    </defs>
+    <!-- maskot kecil (dipakai ulang) -->
+    <symbol id="mini" viewBox="0 -20 360 460">
+      <path d="M180 24 C 198 -4 228 -8 244 2 C 234 26 208 34 184 30 Z" fill="url(#gLeaf)" />
+      <path d="M180 18 C 236 104 318 178 318 268 C 318 350 256 404 180 404 C 104 404 42 350 42 268 C 42 178 124 104 180 18 Z" fill="url(#gBody)" />
+      <path d="M118 150 C 98 182 86 214 84 244" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".5" fill="none" />
+      <circle cx="138" cy="250" r="30" fill="#fff" /><circle cx="222" cy="250" r="30" fill="#fff" />
+      <circle cx="142" cy="254" r="16" fill="#2A1E18" /><circle cx="226" cy="254" r="16" fill="#2A1E18" />
+      <circle cx="136" cy="247" r="6" fill="#fff" /><circle cx="220" cy="247" r="6" fill="#fff" />
+      <ellipse cx="104" cy="296" rx="26" ry="16" fill="url(#gCheek)" /><ellipse cx="256" cy="296" rx="26" ry="16" fill="url(#gCheek)" />
+      <path d="M160 300 Q180 326 200 300 Z" fill="#7A2E12" />
+    </symbol>
+  </svg>
 
-      <div class="flex items-center gap-2">
-        <button id="clearChatBtn" type="button" onclick="clearPublicChatHistory()" class="hidden text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl transition cursor-pointer">
-          + Chat Baru
-        </button>
-        <button type="button" onclick="openScreeningModal()" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+  <!-- ================= HERO ================= -->
+  <header class="wrap" style="padding:0">
+    <div class="hero" id="beranda">
+      <span class="arc a1"></span><span class="arc a2"></span>
+
+      <nav class="top">
+        <a href="#beranda" class="logo">
+          <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <g fill="#F28C28">
+              <ellipse cx="20" cy="9" rx="5.5" ry="8.5" /><ellipse cx="20" cy="31" rx="5.5" ry="8.5" />
+              <ellipse cx="9" cy="20" rx="8.5" ry="5.5" /><ellipse cx="31" cy="20" rx="8.5" ry="5.5" />
+              <ellipse cx="12.2" cy="12.2" rx="4.5" ry="7.5" transform="rotate(-45 12.2 12.2)" opacity=".75" />
+              <ellipse cx="27.8" cy="27.8" rx="4.5" ry="7.5" transform="rotate(-45 27.8 27.8)" opacity=".75" />
+              <ellipse cx="27.8" cy="12.2" rx="4.5" ry="7.5" transform="rotate(45 27.8 12.2)" opacity=".75" />
+              <ellipse cx="12.2" cy="27.8" rx="4.5" ry="7.5" transform="rotate(45 12.2 27.8)" opacity=".75" />
+            </g>
+            <circle cx="20" cy="20" r="5" fill="#fff" />
           </svg>
-          Skrining Risiko
-        </button>
+          <span><span data-brand>Glukara</span><small>by DRLI</small></span>
+        </a>
+        <div class="navlinks">
+          <a href="#beranda" class="active">Beranda</a>
+          <a href="#cara-kerja">Cara Kerja</a>
+          <a href="#skrining">Skrining</a>
+          <a href="#asisten">Asisten</a>
+        </div>
+        <a href="#skrining" class="btn btn-or magnet" style="padding:14px 24px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h8M13 8.5 16.5 12 13 15.5"/></svg>
+          Mulai Skrining
+        </a>
+      </nav>
+
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="eyebrow"><span class="pulse"><i></i></span>Multi-Agent System · LangGraph + LangChain</div>
+          <h1 class="headline" aria-label="Teman Pintar Cegah Diabetes">
+            <span class="w"><span style="animation-delay:.05s">Teman</span></span>
+            <span class="w"><span style="animation-delay:.15s">Pintar</span></span>
+            <span class="l2">
+              <span class="w"><span style="animation-delay:.28s">Cegah</span></span>
+              <span class="w"><span class="hl" style="animation-delay:.4s">Diabetes<svg viewBox="0 0 300 16" preserveAspectRatio="none"><path d="M4 11 C 80 3, 200 3, 296 9" stroke="#F28C28" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/></svg></span></span>
+            </span>
+          </h1>
+          <p class="sub">Cek risiko diabetes, kenali faktor risikonya, dan dapatkan edukasi gaya hidup dari pedoman Kemenkes, WHO &amp; CDC dalam satu alur.</p>
+          <div class="cta">
+            <a href="#skrining" class="btn btn-or magnet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 3.5h6v3H9zM9 12l2 2 4-4"/></svg>
+              Mulai Skrining
+            </a>
+            <a href="#cara-kerja" class="btn btn-white magnet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 11v5M12 8h.01"/></svg>
+              Cara Kerja
+            </a>
+          </div>
+
+          <div class="tiles">
+            <a class="tile" href="#cara-kerja" data-agent="1">
+              <div class="box tilt">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <defs><linearGradient id="t1a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A7A"/><stop offset="1" stop-color="#E4533F"/></linearGradient></defs>
+                  <path d="M60 12 C 80 40 96 58 96 78 A 36 36 0 0 1 24 78 C 24 58 40 40 60 12 Z" fill="url(#t1a)"/>
+                  <path d="M40 46 C 36 54 34 62 34 70" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55" fill="none"/>
+                  <rect x="14" y="66" width="92" height="30" rx="15" fill="#fff" opacity=".96"/>
+                  <path d="M24 81 H44 L50 71 L58 92 L65 76 L70 81 H96" stroke="#F28C28" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <p>Klasifikasi Risiko</p>
+            </a>
+            <a class="tile" href="#cara-kerja" data-agent="2">
+              <div class="box tilt">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <defs><linearGradient id="t2a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC86B"/><stop offset="1" stop-color="#F28C28"/></linearGradient></defs>
+                  <rect x="22" y="18" width="62" height="80" rx="12" fill="#fff" stroke="#EADFDB" stroke-width="3"/>
+                  <rect x="40" y="12" width="26" height="12" rx="6" fill="#4A5A7A"/>
+                  <path d="M32 42h30M32 54h22M32 66h26" stroke="#D9CFCB" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="74" cy="72" r="22" fill="url(#t2a)"/><circle cx="74" cy="72" r="13" fill="#fff" opacity=".9"/>
+                  <path d="M90 88 L104 102" stroke="#4A5A7A" stroke-width="9" stroke-linecap="round"/>
+                  <path d="M74 79 c-7-5-10-8-10-12 a4 4 0 0 1 10-2 a4 4 0 0 1 10 2 c0 4-3 7-10 12z" fill="#E4533F"/>
+                </svg>
+              </div>
+              <p>Analisis Faktor</p>
+            </a>
+            <a class="tile" href="#cara-kerja" data-agent="3">
+              <div class="box tilt">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <defs><linearGradient id="t3a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EDE6E3"/></linearGradient></defs>
+                  <ellipse cx="60" cy="82" rx="46" ry="16" fill="url(#t3a)" stroke="#E2D8D4" stroke-width="2"/>
+                  <path d="M60 82 L60 48 A34 34 0 0 1 92 70 Z" fill="#7BC86C"/>
+                  <path d="M60 82 L92 70 A34 34 0 0 1 82 86 Z" fill="#F2B33D"/>
+                  <path d="M60 82 L28 70 A34 34 0 0 1 60 48 Z" fill="#F28C28"/>
+                  <path d="M60 82 L82 86 A34 34 0 0 1 28 70 Z" fill="#E4533F" opacity=".9"/>
+                  <path d="M60 46 C 62 30 76 22 88 24 C 86 38 74 46 60 46 Z" fill="url(#gLeaf)"/>
+                  <circle cx="34" cy="40" r="11" fill="#E4533F"/><path d="M34 29 q3 -6 8 -6" stroke="#3E9E4F" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <p>Edukasi Lifestyle</p>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-right" id="heroRight">
+          <svg class="sparkle" style="left:8%;top:22%" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 6 6 11 12 12-6 1-11 6-12 12-1-6-6-11-12-12C6 11 11 6 12 0z"/></svg>
+          <svg class="sparkle" style="right:10%;top:8%;animation-delay:.8s;width:16px" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 6 6 11 12 12-6 1-11 6-12 12-1-6-6-11-12-12C6 11 11 6 12 0z"/></svg>
+          <svg class="sparkle" style="right:4%;top:44%;animation-delay:1.5s;color:#E4533F;width:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 6 6 11 12 12-6 1-11 6-12 12-1-6-6-11-12-12C6 11 11 6 12 0z"/></svg>
+
+          <div class="float-chip" style="left:-4%;top:46%;animation-delay:.6s">
+            <span class="ic" style="background:#E3F5EB">🥗</span><span>Isi Piringku<small>½ piring sayur &amp; buah</small></span>
+          </div>
+          <div class="float-chip" style="right:-1%;top:10%">
+            <span class="ic" style="background:var(--or-s)">🏃</span><span>150–300 menit<small>aktivitas fisik / minggu</small></span>
+          </div>
+
+          <div class="mascot-wrap" id="mascot" title="Klik aku!">
+            <div class="bubble" id="bubble"><small>Dropi</small><span id="bubbleText">Halo! Aku Dropi 👋 Klik aku untuk dapat tips sehat.</span></div>
+            <svg class="mascot-svg" viewBox="0 -20 360 470" aria-label="Maskot Dropi">
+              <ellipse class="m-shadow" cx="180" cy="438" rx="100" ry="13" fill="#3A1E10" opacity=".16" />
+              <g class="m-float">
+                <ellipse cx="136" cy="402" rx="30" ry="15" fill="#C95E0B" /><ellipse cx="224" cy="402" rx="30" ry="15" fill="#C95E0B" />
+                <path d="M70 300 C 38 310 28 342 44 354 C 58 364 74 346 82 326 Z" fill="#E77A1F" />
+                <g class="m-leaf"><path d="M180 24 C 198 -4 228 -8 244 2 C 234 26 208 34 184 30 Z" fill="url(#gLeaf)" /><path d="M186 26 C 204 16 220 10 236 6" stroke="#2F7D3C" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/></g>
+                <path d="M180 18 C 236 104 318 178 318 268 C 318 350 256 404 180 404 C 104 404 42 350 42 268 C 42 178 124 104 180 18 Z" fill="url(#gBody)" />
+                <path d="M118 150 C 98 182 86 214 84 244" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".5" fill="none" />
+                <ellipse cx="96" cy="268" rx="8" ry="12" fill="#fff" opacity=".35" />
+                <!-- alis -->
+                <path d="M112 206 Q138 194 160 204" stroke="#8A3A0C" stroke-width="6" fill="none" stroke-linecap="round" />
+                <path d="M200 204 Q222 194 248 206" stroke="#8A3A0C" stroke-width="6" fill="none" stroke-linecap="round" />
+                <!-- mata -->
+                <g class="m-eye"><circle cx="138" cy="248" r="32" fill="#fff" /><g class="m-pupil"><circle cx="138" cy="250" r="17" fill="#2A1E18" /><circle cx="131" cy="243" r="6.5" fill="#fff" /><circle cx="144" cy="257" r="2.5" fill="#fff" /></g></g>
+                <g class="m-eye"><circle cx="222" cy="248" r="32" fill="#fff" /><g class="m-pupil"><circle cx="222" cy="250" r="17" fill="#2A1E18" /><circle cx="215" cy="243" r="6.5" fill="#fff" /><circle cx="228" cy="257" r="2.5" fill="#fff" /></g></g>
+                <ellipse cx="100" cy="298" rx="28" ry="17" fill="url(#gCheek)" /><ellipse cx="260" cy="298" rx="28" ry="17" fill="url(#gCheek)" />
+                <path class="m-mouth" id="mouth" d="M158 300 Q180 328 202 300 Z" fill="#7A2E12" />
+                <ellipse cx="180" cy="314" rx="9" ry="5" fill="#FF8A8A" opacity=".9" />
+                <!-- stetoskop -->
+                <path d="M50 330 C 92 396 268 396 310 330" stroke="#3B4A6B" stroke-width="7" fill="none" stroke-linecap="round" />
+                <path d="M234 380 C 240 352 252 344 262 340" stroke="#3B4A6B" stroke-width="6" fill="none" stroke-linecap="round" />
+                <circle cx="262" cy="338" r="13" fill="#D7DEEA" stroke="#3B4A6B" stroke-width="5" /><circle cx="262" cy="338" r="4" fill="#3B4A6B" />
+                <!-- tangan melambai -->
+                <g class="m-wave"><path d="M292 300 C 326 290 344 252 338 230 C 332 212 308 218 306 238 C 302 260 292 274 280 282 Z" fill="#F08A2E" /><circle cx="324" cy="224" r="16" fill="#F59A45" /></g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="phones" id="phones">
+            <div class="phone ph1" data-depth="18">
+              <div class="notch"></div>
+              <div class="bar"><span>9:41</span><span>▮▮▮ ◔</span></div>
+              <div class="ph-in">
+                <div class="ph-hi"><div class="av">13</div><div><small>Selamat pagi 👋</small><b>Pasien P013</b></div></div>
+                <div class="ph-card">
+                  <div class="row"><div class="drop">💧</div><div><h5>Status Risiko</h5><span class="tag ok">SEHAT · 83,7%</span></div></div>
+                  <p>"Pertahankan pola hidup sehat dan cek kesehatan rutin."</p>
+                </div>
+                <div class="ph-mini"><div><b>1</b>faktor risiko</div><div><b>6</b>sumber pedoman</div></div>
+                <div class="ph-card" style="margin-top:10px"><div class="row"><div class="drop" style="background:var(--or-s)">🥦</div><div><h5>Edukasi</h5><span class="tag or">mode LLM</span></div></div></div>
+              </div>
+            </div>
+            <div class="phone ph2" data-depth="30">
+              <div class="notch"></div>
+              <div class="bar"><span>9:41</span><span>▮▮▮ ◔</span></div>
+              <div class="ph-in">
+                <b style="font-size:15px;display:block;margin-bottom:10px">Peluang Kelas</b>
+                <div class="ph-tabs"><span class="on">Model</span><span>Faktor</span><span>Edukasi</span></div>
+                <div class="ph-chart">
+                  <div class="b" style="--h:22%"></div>
+                  <div class="b hi" style="--h:84%"><em>SEHAT</em></div>
+                  <div class="b" style="--h:38%"></div>
+                  <div class="b" style="--h:14%"></div>
+                  <div class="b" style="--h:56%"></div>
+                </div>
+                <div class="ph-labels"><span>P006</span><span>P013</span><span>P004</span><span>P020</span><span>P009</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Active Screening Context Bar -->
-  <div id="screeningBanner" class="hidden bg-indigo-50/90 border-b border-indigo-100">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs">
-      <div class="flex items-center gap-2 text-indigo-900 min-w-0">
-        <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
-        <span id="screeningBannerText" class="truncate font-medium"></span>
-      </div>
-      <button type="button" onclick="clearScreeningContext()" class="text-[11px] text-indigo-700 hover:text-indigo-900 font-medium shrink-0 cursor-pointer">
-        Reset Konteks
-      </button>
-    </div>
+  <!-- ================= MARQUEE ================= -->
+  <div class="wrap" style="padding:0">
+    <div class="marquee"><div class="track" id="marqueeTrack">
+      <span>CERDIK: Cek kesehatan rutin</span><span>Enyahkan asap rokok</span><span>Rajin aktivitas fisik</span><span>Diet seimbang</span><span>Istirahat cukup</span><span>Kelola stres</span>
+      <span>Gula maks. 50 g/hari</span><span>Garam maks. 5 g/hari</span><span>Lemak maks. 67 g/hari</span><span>Isi Piringku: ½ piring sayur &amp; buah</span><span>Aktivitas fisik 150–300 menit/minggu</span>
+    </div></div>
   </div>
 
-  <!-- Main Chat Area -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col">
-    <div id="chatBox" class="flex-1 space-y-5 overflow-y-auto pb-6">
-      <!-- Hero Welcome Card -->
-      <div id="welcomeState" class="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full mb-3">
-          <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
-          Siap Membantu
+  <!-- ================= CARA KERJA ================= -->
+  <div class="wrap" style="padding:0">
+    <section class="panel" id="cara-kerja">
+      <div class="sec-head">
+        <div class="reveal">
+          <span class="kicker">Cara Kerja</span>
+          <h2>3 agen, 1 alur cerdas</h2>
         </div>
-        <h1 class="text-lg font-semibold tracking-tight text-zinc-900">Skrining Risiko Diabetes &amp; Konsultasi Gaya Hidup</h1>
-        <p class="text-sm text-zinc-500 mt-1 leading-relaxed max-w-2xl">
-          Lakukan skrining risiko diabetes menggunakan model LangGraph atau ajukan pertanyaan seputar pencegahan, pola makan, dan aktivitas fisik berdasarkan pedoman kesehatan.
-        </p>
-
-        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button type="button" onclick="openScreeningModal()"
-            class="text-left p-3 rounded-xl border border-indigo-200/80 bg-indigo-50/50 hover:bg-indigo-100/60 hover:border-indigo-300 transition group cursor-pointer">
-            <div class="text-xs font-semibold text-indigo-700">Mulai Skrining Risiko Pasien</div>
-            <div class="text-[11px] text-indigo-600/80 mt-0.5">Isi indikator kesehatan atau pilih sampel pasien</div>
-          </button>
-          <button type="button" onclick="usePrompt('Apa itu perilaku CERDIK untuk mencegah diabetes?')"
-            class="text-left p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 hover:bg-indigo-50/50 hover:border-indigo-200 transition group cursor-pointer">
-            <div class="text-xs font-medium text-zinc-800 group-hover:text-indigo-700">Perilaku CERDIK</div>
-            <div class="text-[11px] text-zinc-400 mt-0.5">Langkah pencegahan diabetes dan prediabetes</div>
-          </button>
-          <button type="button" onclick="usePrompt('Bagaimana aturan pola makan sehat Isi Piringku dan batas gula garam lemak?')"
-            class="text-left p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 hover:bg-indigo-50/50 hover:border-indigo-200 transition group cursor-pointer">
-            <div class="text-xs font-medium text-zinc-800 group-hover:text-indigo-700">Pola Makan Isi Piringku</div>
-            <div class="text-[11px] text-zinc-400 mt-0.5">Porsi sayur, buah, serta batas GGL harian</div>
-          </button>
-          <button type="button" onclick="usePrompt('Berapa target aktivitas fisik atau olahraga per minggu untuk menurunkan risiko diabetes?')"
-            class="text-left p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 hover:bg-indigo-50/50 hover:border-indigo-200 transition group cursor-pointer">
-            <div class="text-xs font-medium text-zinc-800 group-hover:text-indigo-700">Aktivitas Fisik &amp; Olahraga</div>
-            <div class="text-[11px] text-zinc-400 mt-0.5">Durasi dan jenis latihan fisik yang dianjurkan</div>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Floating Composer -->
-    <div class="sticky bottom-4 pt-2">
-      <form id="chatForm" class="bg-white border border-zinc-200/90 rounded-2xl p-1.5 flex items-center gap-2 shadow-lg shadow-zinc-200/40 focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-400 transition">
-        <input
-          id="questionInput"
-          type="text"
-          placeholder="Tanyakan seputar pencegahan diabetes, pola makan, atau hasil skrining..."
-          autocomplete="off"
-          class="flex-1 px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none bg-transparent"
-          required
-        />
-        <button
-          id="sendBtn"
-          type="submit"
-          class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer"
-        >
-          <span>Kirim</span>
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
-          </svg>
-        </button>
-      </form>
-    </div>
-  </main>
-
-  <!-- Screening Modal Popup -->
-  <div id="screeningModal" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-zinc-100 flex items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-semibold text-zinc-900">Skrining Risiko Diabetes (LangGraph)</h3>
-          <p class="text-xs text-zinc-500 mt-0.5">Masukkan data kesehatan atau muat sampel dari pasien.csv.</p>
-        </div>
-        <button type="button" onclick="closeScreeningModal()" class="text-zinc-400 hover:text-zinc-700 p-1.5 rounded-lg hover:bg-zinc-100 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <p class="reveal d1">Setiap agen punya satu tugas. Hasil agen sebelumnya jadi bahan kerja agen berikutnya. Pilih skenario untuk melihat jalurnya bercabang.</p>
       </div>
 
-      <form id="screeningForm" class="p-5 overflow-y-auto space-y-4 text-xs">
-        <div class="bg-zinc-50 border border-zinc-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
-          <div>
-            <div class="font-medium text-zinc-800">Muat Sampel Pasien (opsional)</div>
-            <div class="text-[11px] text-zinc-500">Isi otomatis formulir dari data `pasien.csv`.</div>
-          </div>
-          <select id="samplePatientSelect" onchange="applySamplePatient(this.value)" class="border border-zinc-200 bg-white rounded-lg px-2.5 py-1.5 text-xs text-zinc-800">
-            <option value="">-- Input Manual --</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">ID Pasien</label>
-            <input name="id_pasien" type="text" value="WEB01" required class="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Usia (18-100)</label>
-            <input name="usia" type="number" min="18" max="100" value="45" required class="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Jenis Kelamin</label>
-            <select name="jenis_kelamin" class="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs bg-white">
-              <option value="L">Laki-laki (L)</option>
-              <option value="P">Perempuan (P)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">BMI (12-70)</label>
-            <input name="bmi" type="number" step="0.1" min="12" max="70" value="27.5" required class="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Kesehatan Umum (1-5)</label>
-            <select name="kesehatan_umum" class="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs bg-white">
-              <option value="1">1 - Sangat Baik</option>
-              <option value="2">2 - Baik</option>
-              <option value="3" selected>3 - Cukup</option>
-              <option value="4">4 - Kurang</option>
-              <option value="5">5 - Buruk</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Tekanan Darah Tinggi</label>
-            <select name="tekanan_darah_tinggi" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="tidak">Tidak</option>
-              <option value="ya">Ya</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Kolesterol Tinggi</label>
-            <select name="kolesterol_tinggi" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="tidak">Tidak</option>
-              <option value="ya">Ya</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Merokok</label>
-            <select name="merokok" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="tidak">Tidak</option>
-              <option value="ya">Ya</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Riwayat Stroke</label>
-            <select name="stroke" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="tidak">Tidak</option>
-              <option value="ya">Ya</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Penyakit Jantung</label>
-            <select name="penyakit_jantung" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="tidak">Tidak</option>
-              <option value="ya">Ya</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Aktivitas Fisik Rutin</label>
-            <select name="aktivitas_fisik" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="ya">Ya</option>
-              <option value="tidak">Tidak</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Konsumsi Buah Rutin</label>
-            <select name="konsumsi_buah" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="ya">Ya</option>
-              <option value="tidak">Tidak</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Konsumsi Sayur Rutin</label>
-            <select name="konsumsi_sayur" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="ya">Ya</option>
-              <option value="tidak">Tidak</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Alkohol Berat</label>
-            <select name="alkohol_berat" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="tidak">Tidak</option>
-              <option value="ya">Ya</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-zinc-700 mb-1">Sulit Berjalan</label>
-            <select name="sulit_berjalan" class="w-full border border-zinc-200 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="tidak">Tidak</option>
-              <option value="ya">Ya</option>
-            </select>
-          </div>
-        </div>
-      </form>
-
-      <div class="px-5 py-3 border-t border-zinc-100 bg-white flex items-center justify-end gap-2">
-        <button type="button" onclick="closeScreeningModal()" class="text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 px-4 py-2 rounded-xl transition cursor-pointer">
-          Batal
-        </button>
-        <button id="submitScreeningBtn" type="submit" form="screeningForm" class="text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-4 py-2 rounded-xl transition cursor-pointer">
-          Jalankan Skrining
-        </button>
+      <div class="scen reveal d2" id="scen">
+        <span class="pill"></span>
+        <button class="on" data-s="risk">⚠️ Berisiko</button>
+        <button data-s="healthy">💚 Sehat</button>
+        <button data-s="invalid">🚫 Data tidak valid</button>
       </div>
-    </div>
+
+      <div class="relay-box reveal d3" id="relayDemoBox">
+        <div class="relay-head"><b>🎬 Estafet berkas pasien <small id="relayDemoLabel">contoh: P004</small></b><button class="relay-btn" type="button" id="relayDemoBtn">↺ Putar ulang</button></div>
+        <div id="relayDemo"></div>
+      </div>
+
+      <div class="flow reveal d3" id="flow">
+        <div class="node" data-n="in"><div class="ni" style="background:#F1ECEA">📝</div><h4>Data Pasien</h4><span class="code">data_mentah</span><p>14 indikator: usia, BMI, tensi, kolesterol, rokok, olahraga, dll.</p></div>
+        <div class="conn" data-c="1"></div>
+        <div class="node" data-n="a1"><div class="ni" style="background:#E8F0FB">🩺</div><h4>Agen 1 · Klasifikasi</h4><span class="code">cleaning_node</span><span class="code">klasifikasi_node</span><p>Rapikan &amp; validasi data, lalu Random Forest menebak tingkat risiko.</p></div>
+        <div class="conn" data-c="2"></div>
+        <div class="node" data-n="a2"><span class="skip">dilewati ↷</span><div class="ni" style="background:#E6F5EC">🔎</div><h4>Agen 2 · Analisis Risiko</h4><span class="code">analisis_risiko_node</span><p>Mencatat faktor risiko: kondisi, kebiasaan, dan faktor lain.</p></div>
+        <div class="conn" data-c="3"></div>
+        <div class="node" data-n="a3"><div class="ni" style="background:var(--or-s)">📚</div><h4>Agen 3 · Edukasi</h4><span class="code">retrieval_node</span><span class="code">edukasi_node</span><p>RAG: cari pedoman (BM25), lalu LLM Groq menyusun edukasi.</p></div>
+        <div class="conn" data-c="4"></div>
+        <div class="node" data-n="out"><div class="ni" style="background:#1F1A17;color:#fff">✨</div><h4>Hasil</h4><span class="code">status</span><span class="code">edukasi</span><p>Status risiko, faktor risiko, edukasi + sumber pedoman.</p></div>
+        <div class="branch">
+          <div class="vconn" data-c="r"></div>
+          <div class="node" data-n="rev"><div class="ni" style="background:#ECEDF3">🚫</div><h4>Review</h4><span class="code">review_node</span><p>Data salah? Berhenti, beri tahu kolom yang perlu diperbaiki.</p></div>
+        </div>
+      </div>
+
+      <div class="flow-note reveal" id="flowNote"><span class="ic">💡</span><span id="flowNoteText"></span></div>
+
+      <div class="stats">
+        <div class="stat reveal"><b data-count="253680">0</b><span>baris data survei CDC BRFSS 2015</span></div>
+        <div class="stat reveal d1"><b data-count="25000">0</b><span>sampel latih (stratified)</span></div>
+        <div class="stat reveal d2"><b data-count="14">0</b><span>indikator kesehatan &amp; gaya hidup</span></div>
+        <div class="stat reveal d3"><b data-count="13">0</b><span>bagian pedoman (Kemenkes · WHO · CDC)</span></div>
+      </div>
+    </section>
   </div>
 
-  <!-- Source Preview Modal Popup -->
-  <div id="sourceModal" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-zinc-100 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <h3 id="sourceModalTitle" class="text-sm font-semibold text-zinc-900 truncate">Sumber Pedoman</h3>
-          <p id="sourceModalMeta" class="text-xs text-zinc-500 mt-0.5"></p>
+  <!-- ================= SKRINING ================= -->
+  <div class="wrap" style="padding:0">
+    <section class="panel" id="skrining">
+      <div class="sec-head">
+        <div class="reveal"><span class="kicker">Skrining Risiko</span><h2>Cek risikomu sekarang</h2></div>
+        <p class="reveal d1">Isi data atau muat contoh pasien. Ketiga agen akan bekerja berurutan, dan hasilnya muncul di samping.</p>
+      </div>
+
+      <div class="relay-box collapsible" id="relayRunBox">
+        <div class="relay-head"><b>🎬 Agen sedang bekerja <small id="relayRunLabel"></small></b><button class="relay-btn" type="button" id="relayRunBtn">⏭ Lewati animasi</button></div>
+        <div id="relayRun"></div>
+      </div>
+
+      <div class="scr-grid">
+        <form class="fcard reveal" id="screeningForm" autocomplete="off">
+          <div class="sample">
+            <span class="ic">🗂️</span>
+            <div><b>Muat contoh pasien</b>Isi otomatis dari pasien.csv</div>
+            <select id="samplePatientSelect"><option value="">Input manual</option></select>
+          </div>
+
+          <div class="fgroup row3">
+            <div><div class="flabel">ID Pasien <small>otomatis</small></div><div class="id-auto" title="ID dibuat otomatis"><span class="id-ic">#</span><b id="idPasienView">PSN-0001</b><input type="hidden" name="id_pasien" id="idPasien" /></div></div>
+            <div><div class="flabel">Usia <small>18–100</small></div><input class="inp" name="usia" type="number" min="1" max="120" value="45" required /></div>
+            <div><div class="flabel">Jenis Kelamin</div>
+              <div class="seg" id="segJk">
+                <span class="knob"></span>
+                <label><input type="radio" name="jenis_kelamin" value="L" checked /><span>Laki-laki</span></label>
+                <label><input type="radio" name="jenis_kelamin" value="P" /><span>Perempuan</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="fgroup">
+            <div class="flabel">BMI <button type="button" class="bmi-help" id="bmiHelpBtn">Belum tahu BMI? Hitung di sini →</button></div>
+            <input class="inp" name="bmi" id="bmiInput" type="number" step="0.1" min="5" max="90" value="27.5" required />
+            <div class="bmi-calc" id="bmiCalc">
+              <input class="inp" id="beratKg" type="number" placeholder="Berat (kg)" />
+              <input class="inp" id="tinggiCm" type="number" placeholder="Tinggi (cm)" />
+              <button type="button" id="hitungBmi">Hitung</button>
+            </div>
+            <div class="bmi-scale"><i id="bmiKnob"></i></div>
+            <div class="bmi-scale-l"><span>Kurus</span><span>Normal</span><span>Berlebih</span><span>Obesitas</span></div>
+          </div>
+
+          <div class="fgroup">
+            <div class="flabel">Kesehatan umum <small>menurut perasaanmu</small></div>
+            <div class="faces">
+              <label><input type="radio" name="kesehatan_umum" value="1" /><span>😄</span><small>Sangat baik</small></label>
+              <label><input type="radio" name="kesehatan_umum" value="2" /><span>🙂</span><small>Baik</small></label>
+              <label><input type="radio" name="kesehatan_umum" value="3" checked /><span>😐</span><small>Cukup</small></label>
+              <label><input type="radio" name="kesehatan_umum" value="4" /><span>😕</span><small>Kurang</small></label>
+              <label><input type="radio" name="kesehatan_umum" value="5" /><span>😣</span><small>Buruk</small></label>
+            </div>
+          </div>
+
+          <div class="fgroup">
+            <div class="flabel">Kondisi &amp; kebiasaan <small>aktifkan jika "Ya"</small></div>
+            <div class="toggles" id="toggles"></div>
+          </div>
+
+          <div class="fsubmit">
+            <button class="btn btn-or" type="submit" id="submitScreeningBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              Jalankan Skrining
+            </button>
+            <button class="reset" type="button" id="resetForm" title="Reset formulir">↺</button>
+          </div>
+        </form>
+
+        <div class="rcard reveal d1" id="resultCard"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= ASISTEN ================= -->
+  <div class="wrap" style="padding:0">
+    <section class="panel" id="asisten">
+      <div class="sec-head">
+        <div class="reveal"><span class="kicker">Asisten Edukasi</span><h2>Tanya apa saja ke Dropi</h2></div>
+        <p class="reveal d1">Jawaban disusun dari pedoman gaya hidup diabetes (RAG), lengkap dengan nomor sumber yang bisa kamu buka.</p>
+      </div>
+      <div class="chat-grid">
+        <div class="chat-side">
+          <div class="intro reveal">
+            <h3>Hai, aku Dropi!</h3>
+            <p>Aku bisa jelaskan pola makan, olahraga, dan arti hasil skriningmu.</p>
+            <svg viewBox="0 -20 360 460"><use href="#mini" /></svg>
+          </div>
+          <button class="sugg reveal d1" data-q="Apa itu perilaku CERDIK untuk mencegah diabetes?"><span class="e">🧠</span><span>Perilaku CERDIK<small>Langkah pencegahan diabetes</small></span></button>
+          <button class="sugg reveal d2" data-q="Bagaimana aturan pola makan sehat Isi Piringku dan batas gula garam lemak?"><span class="e">🍽️</span><span>Isi Piringku<small>Porsi &amp; batas gula-garam-lemak</small></span></button>
+          <button class="sugg reveal d3" data-q="Berapa target aktivitas fisik atau olahraga per minggu untuk menurunkan risiko diabetes?"><span class="e">🏃</span><span>Aktivitas fisik<small>Target olahraga per minggu</small></span></button>
+          <button class="sugg reveal d4" data-q="Apa yang sebaiknya saya lakukan berdasarkan hasil skrining saya?"><span class="e">📋</span><span>Arti hasil skriningku<small>Pakai konteks hasil terakhir</small></span></button>
         </div>
-        <button type="button" onclick="closeSourceModal()" class="text-zinc-400 hover:text-zinc-700 p-1.5 rounded-lg hover:bg-zinc-100 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <div class="chat reveal d1">
+          <div class="chat-head">
+            <div class="av"><svg viewBox="0 -20 360 460"><use href="#mini" /></svg></div>
+            <div><b>Dropi · <span data-brand>Glukara</span></b><small><i></i>Online · RAG + Groq</small></div>
+            <button class="new" id="clearChatBtn" type="button">+ Chat baru</button>
+          </div>
+          <div class="ctx" id="screeningBanner"><span id="screeningBannerText"></span><button type="button" id="resetCtx">Reset konteks</button></div>
+          <div id="chatBox"></div>
+          <form class="composer" id="chatForm">
+            <input id="questionInput" placeholder="Tanya soal pola makan, olahraga, atau hasil skrining..." autocomplete="off" required />
+            <button class="btn btn-or" id="sendBtn" type="submit" aria-label="Kirim">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+          </form>
+        </div>
       </div>
-      <div id="sourceModalBody" class="p-5 overflow-y-auto overflow-x-hidden space-y-3 bg-zinc-50/50 flex-1 text-xs leading-relaxed text-zinc-700 break-words [overflow-wrap:anywhere]"></div>
-      <div class="px-5 py-3 border-t border-zinc-100 bg-white flex justify-end">
-        <button type="button" onclick="closeSourceModal()" class="text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 px-4 py-2 rounded-xl transition cursor-pointer">
-          Tutup
-        </button>
-      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>© 2026 <span data-brand>Glukara</span> · Kelompok DRLI · Tugas Besar Kecerdasan Artifisial. Skrining edukatif, bukan diagnosis medis.</span>
+    <div class="stack"><span>LangGraph</span><span>LangChain</span><span>Random Forest</span><span>RAG · BM25</span><span>Groq LLM</span></div>
+  </footer>
+
+  <!-- modal sumber -->
+  <div class="modal" id="sourceModal">
+    <div class="box">
+      <div class="mh"><div><b id="sourceModalTitle">Sumber Pedoman</b><small id="sourceModalMeta"></small></div><button type="button" id="closeSource">✕</button></div>
+      <div class="mb" id="sourceModalBody"></div>
     </div>
   </div>
+  <button id="toTop" aria-label="Kembali ke atas">↑</button>
 
   <script>
+    /* ===================== PENGATURAN ===================== */
+    const BRAND = "Glukara";              // <- ganti nama website di sini
     const PUBLIC_CHAT_KEY = "drli_chat_history";
     const SCREENING_CTX_KEY = "drli_screening_context";
-    const chatBox = document.getElementById("chatBox");
-    const chatForm = document.getElementById("chatForm");
-    const questionInput = document.getElementById("questionInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const clearChatBtn = document.getElementById("clearChatBtn");
-    const screeningBanner = document.getElementById("screeningBanner");
-    const screeningBannerText = document.getElementById("screeningBannerText");
-    const welcomeHtml = document.getElementById("welcomeState").outerHTML;
-    let samplePatients = [];
-    let currentSourcesRegistry = [];
 
-    function getPublicHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(PUBLIC_CHAT_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
+    document.querySelectorAll("[data-brand]").forEach((el) => (el.textContent = BRAND));
+    document.title = `${BRAND} · Skrining Risiko Diabetes & Edukasi Gaya Hidup`;
 
-    function savePublicHistory(items) {
-      localStorage.setItem(PUBLIC_CHAT_KEY, JSON.stringify(items));
-      if (items.length > 0) clearChatBtn.classList.remove("hidden");
-      else clearChatBtn.classList.add("hidden");
-    }
-
-    function getScreeningContext() {
-      try {
-        return JSON.parse(localStorage.getItem(SCREENING_CTX_KEY) || "null");
-      } catch {
-        return null;
-      }
-    }
-
-    function saveScreeningContext(ctx) {
-      if (ctx) {
-        localStorage.setItem(SCREENING_CTX_KEY, JSON.stringify(ctx));
-      } else {
-        localStorage.removeItem(SCREENING_CTX_KEY);
-      }
-      renderScreeningBanner();
-    }
-
-    window.clearScreeningContext = function () {
-      saveScreeningContext(null);
+    const NAMA_FAKTOR = {
+      tekanan_darah_tinggi: "Tekanan darah tinggi", kolesterol_tinggi: "Kolesterol tinggi",
+      obesitas: "Obesitas (BMI ≥ 30)", berat_badan_berlebih: "Berat badan berlebih",
+      merokok: "Riwayat merokok", kurang_aktivitas_fisik: "Kurang aktivitas fisik",
+      kurang_buah: "Jarang makan buah", kurang_sayur: "Jarang makan sayur",
+      alkohol_berat: "Konsumsi alkohol berat", usia_45_ke_atas: "Usia 45+",
+      riwayat_stroke: "Riwayat stroke", riwayat_penyakit_jantung: "Riwayat penyakit jantung",
+      sulit_berjalan: "Kesulitan berjalan", kesehatan_umum_kurang: "Kesehatan umum kurang baik",
     };
-
-    function renderScreeningBanner() {
-      const ctx = getScreeningContext();
-      if (!ctx || !ctx.status) {
-        screeningBanner.classList.add("hidden");
-        return;
-      }
-      const conf = ctx.hasil_klasifikasi?.keyakinan;
-      const idPasien = ctx.data_bersih?.id_pasien || "-";
-      const faktorCount = ctx.faktor_risiko?.jumlah ?? 0;
-      screeningBannerText.textContent =
-        `Konteks aktif: Pasien ${idPasien} — Status ${ctx.status}` +
-        (conf != null ? ` (${conf}%)` : "") +
-        `, ${faktorCount} faktor risiko`;
-      screeningBanner.classList.remove("hidden");
-    }
-
-    window.clearPublicChatHistory = function () {
-      localStorage.removeItem(PUBLIC_CHAT_KEY);
-      saveScreeningContext(null);
-      currentSourcesRegistry = [];
-      clearChatBtn.classList.add("hidden");
-      chatBox.innerHTML = welcomeHtml;
+    const STATUS = {
+      SEHAT: { color: "var(--ok)", hex: "#2FA36B", title: "Risiko rendah", text: "Model memperkirakan kamu dalam kelompok sehat. Pertahankan gaya hidupmu!", emoji: "💚" },
+      PREDIABETES: { color: "var(--pre)", hex: "#E9A623", title: "Perlu waspada", text: "Ada tanda risiko prediabetes. Kondisi ini masih bisa dicegah dengan perubahan gaya hidup.", emoji: "⚠️" },
+      DIABETES: { color: "var(--dia)", hex: "#E4533F", title: "Risiko tinggi", text: "Pola datamu mirip kelompok diabetes. Sebaiknya periksa gula darah ke tenaga kesehatan.", emoji: "🩺" },
+      REVIEW: { color: "var(--rev)", hex: "#7B7F99", title: "Data perlu dicek", text: "Ada kolom yang belum valid, jadi model belum dijalankan.", emoji: "🚫" },
     };
+    const BINER = [
+      ["tekanan_darah_tinggi", "Tekanan darah tinggi", "pernah dikatakan dokter", "🫀", false],
+      ["kolesterol_tinggi", "Kolesterol tinggi", "pernah dikatakan dokter", "🧈", false],
+      ["merokok", "Merokok", "≥ 100 batang seumur hidup", "🚬", false],
+      ["stroke", "Riwayat stroke", "pernah mengalami", "🧠", false],
+      ["penyakit_jantung", "Penyakit jantung", "jantung koroner / serangan", "❤️‍🩹", false],
+      ["aktivitas_fisik", "Aktivitas fisik", "olahraga 30 hari terakhir", "🏃", true],
+      ["konsumsi_buah", "Makan buah", "≥ 1 kali sehari", "🍎", true],
+      ["konsumsi_sayur", "Makan sayur", "≥ 1 kali sehari", "🥦", true],
+      ["alkohol_berat", "Alkohol berat", "konsumsi berlebih", "🍺", false],
+      ["sulit_berjalan", "Sulit berjalan", "atau naik tangga", "🦯", false],
+    ];
+    const TIPS = [
+      "CERDIK: Cek kesehatan rutin, Enyahkan asap rokok, Rajin aktivitas fisik, Diet seimbang, Istirahat cukup, Kelola stres.",
+      "Isi Piringku: setengah piring sayur dan buah, setengahnya lagi makanan pokok dan lauk.",
+      "Batasi gula maksimal 50 gram per hari, kira-kira 4 sendok makan.",
+      "Garam cukup 5 gram per hari, kira-kira 1 sendok teh.",
+      "Aktivitas fisik intensitas sedang 150–300 menit per minggu, misalnya jalan cepat.",
+      "Lemak maksimal 67 gram per hari, kira-kira 5 sendok makan minyak.",
+      "Mau tahu risikomu? Coba fitur Skrining di bawah, cuma butuh semenit!",
+    ];
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    /* ===================== UTIL ===================== */
+    const fmtPct = (v) => v == null ? "-" : Number(v).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "%";
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
+    function store(key, val) { try { val == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+    function load(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } }
 
     function formatMarkdown(text) {
-      const escaped = escapeHtml(text || "");
-      const lines = escaped.split(/\r?\n/);
-      let html = "";
-      let inUl = false;
-      let inOl = false;
-
-      function inlineFormat(s) {
-        return s
-          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-zinc-900">$1</strong>')
-          .replace(/(^|[^*])_([^_\n]+)_/g, '$1<em class="text-zinc-500">$2</em>')
-          .replace(/`([^`]+)`/g, '<code class="bg-zinc-100 text-zinc-800 px-1 py-0.5 rounded text-xs">$1</code>');
+      const lines = escapeHtml(text || "").split(/\r?\n/);
+      let html = "", list = null, table = [];
+      const inline = (s) => s
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^*\w])_(.+?)_(?=\W|$)/g, "$1<em>$2</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\[(\d{1,2})\]/g, '<sup class="ref" data-ref="$1">$1</sup>');
+      const closeList = () => { if (list) { html += `</${list}>`; list = null; } };
+      const flushTable = () => {
+        if (!table.length) return;
+        const rows = table.filter((r) => !/^\|?\s*:?-{2,}/.test(r)).map((r) => r.replace(/^\||\|$/g, "").split("|").map((c) => inline(c.trim())));
+        html += "<table><thead><tr>" + rows[0].map((c) => `<th>${c}</th>`).join("") + "</tr></thead><tbody>" +
+          rows.slice(1).map((r) => "<tr>" + r.map((c) => `<td>${c}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+        table = [];
+      };
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (line.startsWith("|")) { closeList(); table.push(line); continue; }
+        flushTable();
+        if (!line) { closeList(); continue; }
+        let m;
+        if ((m = line.match(/^[\*\-•]\s+(.*)$/))) { if (list !== "ul") { closeList(); html += "<ul>"; list = "ul"; } html += `<li>${inline(m[1])}</li>`; }
+        else if ((m = line.match(/^(\d+)[\.\)]\s+(.*)$/))) { if (list !== "ol") { closeList(); html += "<ol>"; list = "ol"; } html += `<li value="${m[1]}">${inline(m[2])}</li>`; }
+        else if ((m = line.match(/^#{1,4}\s+(.*)$/))) { closeList(); html += `<div class="h">${inline(m[1])}</div>`; }
+        else { closeList(); html += `<p>${inline(line)}</p>`; }
       }
-
-      function closeLists() {
-        if (inUl) { html += "</ul>"; inUl = false; }
-        if (inOl) { html += "</ol>"; inOl = false; }
-      }
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) {
-          closeLists();
-          continue;
-        }
-        const ulMatch = line.match(/^[\*\-]\s+(.*)$/);
-        const olMatch = line.match(/^(\d+)\.\s+(.*)$/);
-        const hMatch = line.match(/^(#{1,3})\s+(.*)$/);
-
-        if (ulMatch) {
-          if (inOl) { html += "</ol>"; inOl = false; }
-          if (!inUl) { html += '<ul class="list-disc pl-5 space-y-1 my-2">'; inUl = true; }
-          html += `<li>${inlineFormat(ulMatch[1])}</li>`;
-        } else if (olMatch) {
-          if (inUl) { html += "</ul>"; inUl = false; }
-          if (!inOl) { html += '<ol class="list-decimal pl-5 space-y-1 my-2">'; inOl = true; }
-          html += `<li value="${olMatch[1]}">${inlineFormat(olMatch[2])}</li>`;
-        } else if (hMatch) {
-          closeLists();
-          const cls = hMatch[1].length === 1 ? "text-sm font-semibold text-zinc-900 mt-3 mb-1.5" : "text-xs font-semibold text-zinc-900 mt-2.5 mb-1";
-          html += `<div class="${cls}">${inlineFormat(hMatch[2])}</div>`;
-        } else {
-          closeLists();
-          html += `<p class="my-1.5 first:mt-0 last:mb-0">${inlineFormat(line)}</p>`;
-        }
-      }
-      closeLists();
+      flushTable(); closeList();
       return html;
     }
 
-    window.usePrompt = function (text) {
-      questionInput.value = text;
-      if (typeof chatForm.requestSubmit === "function") {
-        chatForm.requestSubmit();
-      } else {
-        chatForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
-      }
-    };
-
-    function appendUserMessage(text) {
-      const wrapper = document.createElement("div");
-      wrapper.className = "flex justify-end";
-      wrapper.innerHTML = `
-        <div class="bg-zinc-900 text-white rounded-2xl rounded-br-md px-4 py-3 max-w-xl shadow-xs">
-          <p class="text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
-        </div>
-      `;
-      chatBox.appendChild(wrapper);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function appendLoading(label = "Mencari pedoman & menyusun jawaban...") {
-      const el = document.createElement("div");
-      el.id = "loadingBubble";
-      el.className = "flex justify-start";
-      el.innerHTML = `
-        <div class="bg-white border border-zinc-200/80 rounded-2xl rounded-bl-md px-4 py-3 shadow-xs flex items-center gap-2.5 text-xs text-zinc-500">
-          <span class="inline-flex gap-1">
-            <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce"></span>
-            <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:0.15s]"></span>
-            <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:0.3s]"></span>
-          </span>
-          <span>${escapeHtml(label)}</span>
-        </div>
-      `;
-      chatBox.appendChild(el);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function removeLoading() {
-      const el = document.getElementById("loadingBubble");
-      if (el) el.remove();
-    }
-
-    function appendBotMessage(answer, sources = []) {
-      const wrapper = document.createElement("div");
-      wrapper.className = "flex justify-start items-start gap-2.5";
-
-      let sourcesHtml = "";
-      if (sources && sources.length > 0) {
-        const items = sources
-          .map((s) => {
-            const regIndex = currentSourcesRegistry.push(s) - 1;
-            const title = s.title || s.sumber || "Pedoman Gaya Hidup Diabetes";
-            return `
-            <button type="button" onclick="openSourceModal(${regIndex})"
-               class="inline-flex items-center gap-1.5 text-xs bg-zinc-50 hover:bg-indigo-50/70 text-zinc-700 hover:text-indigo-700 px-2.5 py-1.5 rounded-lg border border-zinc-200/80 hover:border-indigo-200 transition cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-              <span class="font-medium truncate max-w-[240px]">${escapeHtml(title)}</span>
-            </button>`;
-          })
-          .join("");
-        sourcesHtml = `
-          <div class="mt-3.5 pt-3 border-t border-zinc-100">
-            <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider mb-2">Sumber Pedoman (RAG)</div>
-            <div class="flex flex-wrap gap-1.5">${items}</div>
-          </div>
-        `;
-      }
-
-      wrapper.innerHTML = `
-        <div class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-          </svg>
-        </div>
-        <div class="bg-white border border-zinc-200/80 rounded-2xl rounded-tl-md p-4 max-w-[calc(100%-2.5rem)] sm:max-w-2xl min-w-0 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-          <div class="text-sm leading-relaxed text-zinc-800 break-words [overflow-wrap:anywhere]">${formatMarkdown(answer)}</div>
-          ${sourcesHtml}
-        </div>
-      `;
-      chatBox.appendChild(wrapper);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function formatScreeningMarkdown(res) {
-      const status = res.status || "REVIEW";
-      const id = res.data_bersih?.id_pasien || "-";
-      const usia = res.data_bersih?.usia ?? "-";
-      const bmi = res.data_bersih?.bmi ?? "-";
-      const lines = [
-        `**Hasil Skrining Pasien ${id}** (Usia: ${usia}, BMI: ${bmi})`,
-        `**Status Risiko:** **${status}**`
-      ];
-
-      if (res.hasil_klasifikasi) {
-        const p = res.hasil_klasifikasi.peluang || {};
-        lines.push(`**Keyakinan Model:** ${res.hasil_klasifikasi.keyakinan}% (SEHAT: ${p.SEHAT ?? "-"}%, PREDIABETES: ${p.PREDIABETES ?? "-"}%, DIABETES: ${p.DIABETES ?? "-"}%)`);
-      }
-
-      if (res.faktor_risiko) {
-        const f = res.faktor_risiko;
-        const semua = [
-          ...(f.kondisi_kesehatan || []),
-          ...(f.kebiasaan_hidup || []),
-          ...(f.faktor_lain || []),
-        ].map((k) => k.replace(/_/g, " "));
-        lines.push(`**Faktor Risiko (${f.jumlah}):** ${semua.length ? semua.join(", ") : "Tidak ada faktor risiko utama"}`);
-      }
-
-      if (Array.isArray(res.edukasi) && res.edukasi.length) {
-        lines.push(`**Edukasi Gaya Hidup (mode ${res.mode_edukasi || "-"}):**`);
-        res.edukasi.forEach((item) => lines.push(item));
-      }
-      return lines.join("\n\n");
-    }
-
-    chatForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const question = questionInput.value.trim();
-      if (!question) return;
-
-      const history = getPublicHistory();
-      history.push({ role: "user", text: question });
-      savePublicHistory(history);
-
-      appendUserMessage(question);
-      questionInput.value = "";
-      sendBtn.disabled = true;
-      appendLoading();
-
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            question,
-            screening_context: getScreeningContext(),
-            history: history.slice(-6),
-          }),
-        });
-        const data = await res.json();
-        removeLoading();
-        const botAnswer = !res.ok ? (data.detail || "Terjadi kesalahan pada server.") : data.answer;
-        const botSources = !res.ok ? [] : (data.sources || []);
-        appendBotMessage(botAnswer, botSources);
-
-        const updated = getPublicHistory();
-        updated.push({ role: "bot", text: botAnswer, sources: botSources });
-        savePublicHistory(updated);
-      } catch {
-        removeLoading();
-        const errText = "Gagal terhubung ke server backend.";
-        appendBotMessage(errText);
-
-        const updated = getPublicHistory();
-        updated.push({ role: "bot", text: errText, sources: [] });
-        savePublicHistory(updated);
-      } finally {
-        sendBtn.disabled = false;
-        questionInput.focus();
-      }
+    /* ripple di semua tombol .btn */
+    document.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest(".btn"); if (!b || b.disabled) return;
+      const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
+      const sp = document.createElement("span"); sp.className = "ripple";
+      sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+      b.appendChild(sp); setTimeout(() => sp.remove(), 700);
     });
 
-    // Screening Modal Logic
-    async function loadSamplePatients() {
-      const sel = document.getElementById("samplePatientSelect");
-      if (sel.options.length > 1) return;
-      try {
-        const res = await fetch("/api/patients");
-        const data = await res.json();
-        samplePatients = data.patients || [];
-        samplePatients.forEach((p, idx) => {
-          const opt = document.createElement("option");
-          opt.value = String(idx);
-          opt.textContent = `${(p.id_pasien || "").trim()} — Usia ${p.usia}, BMI ${p.bmi} (${p.label_asli || "-"})`;
-          sel.appendChild(opt);
+    /* tombol "magnet" mengikuti kursor sedikit */
+    if (!reduceMotion) $$(".magnet").forEach((b) => {
+      b.addEventListener("mousemove", (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px, ${(e.clientY - r.top - r.height / 2) * .28}px)`; });
+      b.addEventListener("mouseleave", () => (b.style.transform = ""));
+    });
+
+    /* kartu fitur miring 3D */
+    if (!reduceMotion) $$(".tilt").forEach((t) => {
+      t.addEventListener("mousemove", (e) => { const r = t.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; t.style.transform = `translateY(-8px) perspective(500px) rotateX(${-y * 16}deg) rotateY(${x * 16}deg)`; });
+      t.addEventListener("mouseleave", () => (t.style.transform = ""));
+    });
+
+    /* ===================== MASKOT ===================== */
+    const mascot = $("#mascot"), pupils = $$(".m-pupil"), mouth = $("#mouth");
+    const bubble = $("#bubble"), bubbleText = $("#bubbleText");
+    let tipIdx = -1;
+    if (!reduceMotion) window.addEventListener("mousemove", (e) => {
+      const r = mascot.getBoundingClientRect(); if (r.bottom < 0) return;
+      const cx = r.left + r.width / 2, cy = r.top + r.height * .55;
+      const a = Math.atan2(e.clientY - cy, e.clientX - cx), d = Math.min(9, Math.hypot(e.clientX - cx, e.clientY - cy) / 40);
+      pupils.forEach((p) => p.setAttribute("transform", `translate(${Math.cos(a) * d} ${Math.sin(a) * d})`));
+      // ponsel bergerak parallax
+      const px = (e.clientX / innerWidth - .5), py = (e.clientY / innerHeight - .5);
+      $$(".phone").forEach((ph) => { const k = +ph.dataset.depth; ph.style.transform = `rotate(var(--r)) translate(${px * k}px, ${py * k}px)`; });
+    });
+    mascot.addEventListener("mouseenter", () => mouth.setAttribute("d", "M154 298 Q180 344 206 298 Z"));
+    mascot.addEventListener("mouseleave", () => mouth.setAttribute("d", "M158 300 Q180 328 202 300 Z"));
+    mascot.addEventListener("click", () => {
+      tipIdx = (tipIdx + 1) % TIPS.length;
+      bubbleText.textContent = TIPS[tipIdx];
+      bubble.classList.remove("swap"); void bubble.offsetWidth; bubble.classList.add("swap");
+      mascot.classList.remove("jump"); void mascot.offsetWidth; mascot.classList.add("jump");
+    });
+
+    /* duplikasi marquee agar mulus */
+    const mt = $("#marqueeTrack"); mt.innerHTML += mt.innerHTML;
+
+    /* ===================== SCROLL: reveal, progress, nav, counter ===================== */
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("in");
+      en.target.querySelectorAll?.("[data-count]").forEach(countUp);
+      if (en.target.matches("[data-count]")) countUp(en.target);
+      io.unobserve(en.target);
+    }), { threshold: .15 });
+    $$(".reveal").forEach((el) => io.observe(el));
+    function countUp(el) {
+      if (el.dataset.done) return; el.dataset.done = 1;
+      const end = +el.dataset.count, t0 = performance.now(), dur = 1600;
+      const step = (t) => { const p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3))); el.textContent = v.toLocaleString("id-ID"); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+    const sections = ["beranda", "cara-kerja", "skrining", "asisten"].map((id) => document.getElementById(id));
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement; $("#progress").style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + "%";
+      $("#toTop").classList.toggle("show", h.scrollTop > 700);
+      let cur = "beranda"; sections.forEach((s) => { if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id; });
+      $$(".navlinks a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+    }, { passive: true });
+    $("#toTop").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+
+    /* ===================== ESTAFET BERKAS (animasi 3 agen) ===================== */
+    const NS = "http://www.w3.org/2000/svg";
+    const ABORT = Symbol("abort");
+    const EMO_FAKTOR = { tekanan_darah_tinggi: "🫀", kolesterol_tinggi: "🧈", obesitas: "⚖️", berat_badan_berlebih: "⚖️", merokok: "🚬",
+      kurang_aktivitas_fisik: "🛋️", kurang_buah: "🍎", kurang_sayur: "🥦", alkohol_berat: "🍺", usia_45_ke_atas: "🎂",
+      riwayat_stroke: "🧠", riwayat_penyakit_jantung: "❤️", sulit_berjalan: "🦯", kesehatan_umum_kurang: "🤒" };
+    const STATE_KEYS = ["data_mentah", "data_bersih", "hasil_klasifikasi", "faktor_risiko", "konteks", "edukasi"];
+
+    function createRelay(host) {
+      const CX = [262, 492, 722], START = 40, END = 842, K = 1.3, BASE_Y = 205.5;
+      const AG = [["Agen 1", "Klasifikasi", "#E3EEFB"], ["Agen 2", "Analisis Risiko", "#E2F4E9"], ["Agen 3", "Edukasi", "#FFE6CF"]];
+      const PROPS = [
+        `<g class="r-stamp" transform="translate(60 150)"><rect x="-6" y="-30" width="12" height="24" rx="5" fill="#4A3B35"/><circle cx="0" cy="-33" r="9" fill="#4A3B35"/><rect x="-19" y="-8" width="38" height="14" rx="4" fill="#E4533F"/></g>`,
+        `<g class="r-mag" transform="translate(58 150)"><line x1="10" y1="10" x2="26" y2="26" stroke="#4A5A7A" stroke-width="7" stroke-linecap="round"/><circle r="16" fill="#DDF0FF" fill-opacity=".75" stroke="#4A5A7A" stroke-width="5"/></g>`,
+        `<g class="r-book" transform="translate(58 158)"><rect x="-24" y="-17" width="24" height="34" rx="3" fill="#F28C28"/><rect x="-20" y="-11" width="14" height="3" rx="1.5" fill="#fff" opacity=".7"/><g class="r-page" transform="scale(0 1)"><rect x="0" y="-17" width="24" height="34" rx="3" fill="#fff" stroke="#E2D8D4" stroke-width="1.5"/><path d="M5 -9h14M5 -3h14M5 3h10M5 9h12" stroke="#D9CFCB" stroke-width="2" stroke-linecap="round"/></g></g>`,
+      ];
+      const sign = (x, label) => `<g transform="translate(${x} 0)"><line x1="0" y1="162" x2="0" y2="214" stroke="#D9CFCB" stroke-width="4"/><rect x="-62" y="126" width="124" height="36" rx="18" fill="#fff" stroke="#E7DFDC" stroke-width="2"/><text class="r-t" x="0" y="149" text-anchor="middle">${label}</text></g>`;
+      host.innerHTML = `
+        <div class="relay">
+          <svg class="relay-svg" viewBox="0 0 960 384" role="img" aria-label="Animasi estafet berkas pasien melewati 3 agen">
+            ${sign(85, "📝 Data pasien")}${sign(887, "🏁 Hasil")}
+            <g>
+              <rect x="70" y="306" width="10" height="34" rx="3" fill="#D9CFCB"/><rect x="880" y="306" width="10" height="34" rx="3" fill="#D9CFCB"/>
+              <rect x="24" y="286" width="912" height="24" rx="12" fill="#2B2421"/>
+              <line class="r-dash" x1="40" y1="298" x2="920" y2="298" stroke="#5A4E48" stroke-width="4" stroke-dasharray="16 14" stroke-linecap="round"/>
+              <circle cx="36" cy="298" r="7" fill="#6A5D56"/><circle cx="924" cy="298" r="7" fill="#6A5D56"/>
+            </g>
+            <g class="r-tray" transform="translate(377 0)"><path d="M-46 334 L-38 378 L38 378 L46 334" fill="#ECEDF3" stroke="#7B7F99" stroke-width="3" stroke-linejoin="round"/><text x="0" y="371" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7B7F99">Periksa ulang</text></g>
+            ${CX.map((cx, i) => `
+              <g class="r-st" data-i="${i}" transform="translate(${cx} 0)">
+                <circle class="r-glow" cx="0" cy="142" r="80" fill="${AG[i][2]}"/>
+                <g class="r-char"><svg x="-50" y="76" width="100" height="128" viewBox="0 -20 360 460"><use href="#mini"/></svg></g>
+                <text class="r-lab" x="0" y="340" text-anchor="middle">${AG[i][0]}</text>
+                <text class="r-lab2" x="0" y="358" text-anchor="middle">${AG[i][1]}</text>
+                <g class="r-bub" opacity="0" transform="translate(0 40)"><rect x="-60" y="-19" width="120" height="36" rx="16" fill="#1F1A17"/><path d="M-7 16 L0 27 L7 16 Z" fill="#1F1A17"/><text class="r-bt" x="0" y="4" text-anchor="middle"></text></g>
+              </g>`).join("")}
+            <g class="r-folder">
+              <rect x="0" y="0" width="38" height="14" rx="5" fill="#E2A64A"/>
+              <rect x="0" y="8" width="90" height="62" rx="9" fill="#EDB458"/>
+              <g class="r-sheet" opacity="0"><rect x="12" y="-12" width="66" height="44" rx="4" fill="#fff" stroke="#E2D8D4"/><path d="M20 -3h40M20 5h48M20 13h30" stroke="#E4D9D5" stroke-width="3" stroke-linecap="round"/></g>
+              <rect x="0" y="20" width="90" height="50" rx="9" fill="#F8CE7A"/>
+              <text class="r-fl" x="9" y="33">WEB01</text>
+              <rect class="r-scan" x="4" y="24" width="82" height="3" rx="1.5" fill="#F28C28" opacity="0"/>
+              <g class="r-mark" opacity="0" transform="translate(48 43) rotate(-10)"><rect x="-34" y="-11" width="68" height="21" rx="5" fill="#FFFDF8" fill-opacity=".88" stroke="#E4533F" stroke-width="2.5"/><text class="r-mt" x="0" y="3.5" text-anchor="middle"></text></g>
+              <g class="r-stk"></g>
+            </g>
+            <g>${CX.map((cx, i) => `<g class="r-pg" data-i="${i}" transform="translate(${cx} 0)">${PROPS[i]}</g>`).join("")}</g>
+            <g class="r-fly"></g>
+          </svg>
+          <div class="relay-foot">
+            <div class="relay-cap"><span class="dot"></span><span class="cap"></span></div>
+            <div class="relay-state"><em>State:</em>${STATE_KEYS.map((k) => `<span data-k="${k}">${k}</span>`).join("")}</div>
+          </div>
+        </div>`;
+
+      const root = host.querySelector(".relay"), svg = host.querySelector("svg"), q = (s) => svg.querySelector(s);
+      const st = $$(".r-st", svg), pg = $$(".r-pg", svg);
+      const F = { el: q(".r-folder"), x: START, y: BASE_Y, r: 0, s: 1 };
+      const stamp = q(".r-stamp"), mag = q(".r-mag"), page = q(".r-page"), mark = q(".r-mark"), sheet = q(".r-sheet");
+      const stk = q(".r-stk"), fly = q(".r-fly"), scan = q(".r-scan"), tray = q(".r-tray");
+      let run = 0, skipping = false, busy = false, speed = 1;
+      const noop = () => {};
+
+      const easeIO = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const lin = (t) => t;
+      const fast = () => skipping || reduceMotion;
+      function tween(ms, fn, e = easeIO) {
+        const id = run; ms = ms / speed;
+        return new Promise((res, rej) => {
+          if (id !== run) return rej(ABORT);
+          if (fast() || ms <= 0) { fn(1); return res(); }
+          const t0 = performance.now();
+          const step = (t) => {
+            if (id !== run) return rej(ABORT);
+            if (skipping) { fn(1); return res(); }
+            const p = Math.min(1, (t - t0) / ms); fn(e(p));
+            p < 1 ? requestAnimationFrame(step) : res();
+          };
+          requestAnimationFrame(step);
         });
-      } catch {
-        // Ignore if patients endpoint fails
       }
+      const pause = (ms) => (fast() ? Promise.resolve() : new Promise((r) => setTimeout(r, ms / speed)));
+      const drawF = () => F.el.setAttribute("transform", `translate(${F.x + 45} ${F.y + 35}) rotate(${F.r}) scale(${F.s * K}) translate(-45 -35)`);
+      const toRoot = (lx, ly) => [F.x + 45 + (lx - 45) * K, F.y + 35 + (ly - 35) * K];
+      const setT = (el, x, y, extra = "") => el.setAttribute("transform", `translate(${x} ${y}) ${extra}`);
+      const textW = (t, fallback) => { let w = 0; try { w = t.getComputedTextLength(); } catch {} return w || fallback; };
+      const cap = (node, text) => { host.querySelector(".cap").innerHTML = (node ? `<code>${node}</code> ` : "") + text; };
+      const chip = (k, cls) => { const c = host.querySelector(`[data-k="${k}"]`); c.classList.remove("on", "skip"); if (cls) c.classList.add(cls); };
+      const on = (i) => st.forEach((s, j) => s.classList.toggle("on", j === i));
+      const off = (i) => { st[i].classList.add("off"); pg[i].classList.add("off"); };
+
+      async function bubble(i, text) {
+        $$(".r-bub", svg).forEach((b, j) => j !== i && b.setAttribute("opacity", 0));
+        if (i == null) return;
+        const b = st[i].querySelector(".r-bub"), t = b.querySelector("text"), r = b.querySelector("rect");
+        t.textContent = text;
+        const w = textW(t, text.length * 7.6) + 32;
+        r.setAttribute("x", -w / 2); r.setAttribute("width", w);
+        await tween(280, (k) => { b.setAttribute("opacity", k); b.setAttribute("transform", `translate(0 ${40 + (1 - k) * 10}) scale(${.7 + .3 * k})`); }).catch(noop);
+      }
+      function reset(id) {
+        run++; skipping = false;
+        st.forEach((s) => s.classList.remove("on", "off")); pg.forEach((p) => p.classList.remove("off"));
+        $$(".r-bub", svg).forEach((b) => b.setAttribute("opacity", 0));
+        Object.assign(F, { x: START, y: BASE_Y, r: 0, s: 1 }); drawF();
+        q(".r-fl").textContent = String(id || "WEB01").slice(0, 10);
+        mark.setAttribute("opacity", 0); sheet.setAttribute("opacity", 0); sheet.setAttribute("transform", "translate(0 18)");
+        stk.innerHTML = ""; fly.innerHTML = ""; scan.setAttribute("opacity", 0);
+        setT(stamp, 60, 150); setT(mag, 58, 150); page.setAttribute("transform", "scale(0 1)"); setT(tray, 377, 0);
+        $$(".relay-state span", host).forEach((c) => c.classList.remove("on", "skip"));
+        root.classList.remove("moving");
+        return run;
+      }
+      async function move(x, ms = 850) {
+        root.classList.add("moving"); const x0 = F.x;
+        await tween(ms, (k) => { F.x = x0 + (x - x0) * k; drawF(); });
+        root.classList.remove("moving");
+      }
+      async function hop(x, ms = 1150) {
+        const x0 = F.x;
+        await tween(ms, (k) => { F.x = x0 + (x - x0) * easeIO(k); F.y = BASE_Y - Math.sin(Math.PI * k) * 125; F.r = -10 * Math.sin(Math.PI * 2 * k); drawF(); }, lin);
+        F.y = BASE_Y; F.r = 0; drawF();
+      }
+      async function toTray() {
+        const x0 = F.x;
+        await tween(900, (k) => { F.x = x0 + (332 - x0) * k; F.y = BASE_Y + (322 - BASE_Y) * k - Math.sin(Math.PI * k) * 70; F.s = 1 - .52 * k; F.r = 16 * k; drawF(); }, lin);
+        await tween(420, (k) => setT(tray, 377 + Math.sin(k * Math.PI * 4) * 5 * (1 - k), 0), lin);
+      }
+      async function shake() {
+        const x0 = F.x;
+        await tween(450, (k) => { F.x = x0 + Math.sin(k * Math.PI * 6) * 7 * (1 - k); drawF(); }, lin);
+      }
+      async function scanUntil(input, minMs, chk) {
+        let state = 0, value, error;
+        Promise.resolve(input).then((v) => { state = 1; value = v; }, (e) => { state = 2; error = e; });
+        const t0 = performance.now();
+        scan.setAttribute("opacity", .9);
+        while (state === 0 || (!fast() && performance.now() - t0 < minMs)) {
+          if (fast()) await new Promise((r) => setTimeout(r, 60));
+          else await tween(650, (k) => scan.setAttribute("y", 24 + Math.sin(k * Math.PI) * 40), lin);
+          chk();
+        }
+        scan.setAttribute("opacity", 0);
+        if (state === 2) throw error;
+        return value;
+      }
+      async function doStamp(text, color) {
+        const t = mark.querySelector("text"), r = mark.querySelector("rect");
+        t.textContent = text; t.setAttribute("fill", color); r.setAttribute("stroke", color);
+        const w = textW(t, text.length * 6.6) + 16;
+        r.setAttribute("x", -w / 2); r.setAttribute("width", w);
+        await tween(380, (k) => setT(stamp, 60 - 60 * k, 150 + 50 * k));
+        await tween(140, (k) => setT(stamp, 0, 200 + 38 * k), lin);
+        mark.setAttribute("opacity", 1);
+        tween(260, (k) => mark.setAttribute("transform", `translate(48 43) rotate(-10) scale(${1.6 - .6 * k})`)).catch(noop);
+        await tween(160, (k) => { F.s = 1 - .05 * Math.sin(Math.PI * k); drawF(); }, lin);
+        await tween(380, (k) => setT(stamp, 60 * k, 238 - 88 * k));
+      }
+      async function sweep() {
+        let px = 58, py = 150;
+        for (const [x, y] of [[-30, 240], [30, 240], [-20, 244], [20, 244], [58, 150]]) {
+          const x0 = px, y0 = py;
+          await tween(300, (k) => setT(mag, x0 + (x - x0) * k, y0 + (y - y0) * k));
+          px = x; py = y;
+        }
+      }
+      const stickerSvg = (txt, plus) => plus
+        ? `<circle r="10" fill="#1F1A17"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">${txt}</text>`
+        : `<circle r="10" fill="#fff" stroke="#E4533F" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11">${txt}</text>`;
+      async function sticker(i, txt, plus = false) {
+        const sx = [14, 34, 54, 74][i], sy = 61;
+        const g = document.createElementNS(NS, "g"); g.innerHTML = stickerSvg(txt, plus); fly.appendChild(g);
+        const x0 = CX[1] + 40, y0 = 160, [x1, y1] = toRoot(sx, sy);
+        try { await tween(420, (k) => setT(g, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * 50, `scale(${(.6 + .4 * k) * K * .9})`)); }
+        finally { g.remove(); }
+        const s = document.createElementNS(NS, "g"); s.innerHTML = stickerSvg(txt, plus); stk.appendChild(s);
+        await tween(200, (k) => setT(s, sx, sy, `scale(${(1.3 - .3 * k) * .9})`));
+      }
+      async function readBook() {
+        await tween(380, (k) => page.setAttribute("transform", `scale(${k} 1)`));
+        for (let n = 0; n < 2; n++) {
+          await tween(320, (k) => page.setAttribute("transform", `scale(${1 - 2 * k} 1)`));
+          page.setAttribute("transform", "scale(1 1)");
+        }
+      }
+      async function sendSheet() {
+        const g = document.createElementNS(NS, "g");
+        g.innerHTML = `<rect x="-16" y="-12" width="32" height="24" rx="3" fill="#fff" stroke="#E2D8D4"/><path d="M-10 -5h20M-10 1h20M-10 7h12" stroke="#D9CFCB" stroke-width="2" stroke-linecap="round"/>`;
+        fly.appendChild(g);
+        const x0 = CX[2] + 70, y0 = 158, [x1, y1] = toRoot(45, 8);
+        try { await tween(560, (k) => setT(g, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * 60, `rotate(${360 * k}) scale(${1 + .3 * k})`)); }
+        finally { g.remove(); }
+        sheet.setAttribute("opacity", 1);
+        await tween(300, (k) => sheet.setAttribute("transform", `translate(0 ${18 * (1 - k)})`));
+        await tween(300, (k) => page.setAttribute("transform", `scale(${1 - k} 1)`));
+      }
+      async function celebrate() {
+        const cx = F.x + 45, cy = F.y + 30;
+        for (let i = 0; i < 8; i++) {
+          const t = document.createElementNS(NS, "text"); t.textContent = "✦";
+          t.setAttribute("font-size", 14 + (i % 3) * 4); t.setAttribute("text-anchor", "middle");
+          t.setAttribute("fill", ["#F28C28", "#2FA36B", "#FFC86B", "#E4533F"][i % 4]); fly.appendChild(t);
+          const a = (i / 8) * Math.PI * 2;
+          tween(750, (k) => { setT(t, cx + Math.cos(a) * 80 * k, cy + Math.sin(a) * 60 * k); t.setAttribute("opacity", 1 - k); }).catch(noop).finally(() => t.remove());
+        }
+        await tween(500, (k) => { F.y = BASE_Y - Math.sin(Math.PI * k) * 26; drawF(); }, lin);
+        F.y = BASE_Y; drawF();
+      }
+
+      async function play(input, { id, onStep = () => {}, speed: sp = 1 } = {}) {
+        const my = reset(id); busy = true; speed = sp;
+        const chk = () => { if (my !== run) throw ABORT; };
+        try {
+          chip("data_mentah", "on"); cap("", "Berkas pasien masuk ke ban berjalan"); onStep("in");
+          await move(CX[0] - 45); chk();
+          on(0); onStep("a1"); cap("cleaning_node", "Agen 1 merapikan &amp; mengecek data");
+          bubble(0, "Aku cek datanya dulu…");
+          let res;
+          try { res = await scanUntil(input, 1300, chk); }
+          catch (e) {
+            if (e === ABORT) throw e;
+            bubble(0, "Server tidak merespons 😵"); cap("", "Gagal terhubung ke server"); await shake(); throw e;
+          }
+          chk(); chip("data_bersih", "on");
+
+          if (res.status === "REVIEW") {
+            await bubble(0, "Datanya tidak valid! ✋"); chk();
+            await doStamp("REVIEW", STATUS.REVIEW.hex); chk();
+            cap("review_node", "Data tidak valid → berhenti di review_node"); onStep("rev");
+            off(1); off(2);
+            await toTray(); chk();
+            ["hasil_klasifikasi", "faktor_risiko", "konteks"].forEach((k) => chip(k, "skip")); chip("edukasi", "on");
+            on(null);
+            return res;
+          }
+
+          cap("klasifikasi_node", "Random Forest menebak tingkat risiko");
+          await bubble(0, "Hmm… menurut modelku:"); chk(); await pause(450); chk();
+          const conf = res.hasil_klasifikasi?.keyakinan;
+          await doStamp(`${res.status}${conf != null ? " " + fmtPct(conf) : ""}`, (STATUS[res.status] || STATUS.REVIEW).hex); chk();
+          chip("hasil_klasifikasi", "on");
+          await bubble(0, "Cap! Lanjut ya 👉"); chk(); await pause(350); chk();
+
+          if (res.status === "SEHAT") {
+            off(1); on(null); onStep("skip"); chip("faktor_risiko", "skip");
+            cap("jalur_risiko", "SEHAT → analisis_risiko_node dilewati");
+            await bubble(1, "Sehat? Aku lewati ya 👋"); chk();
+            await hop(CX[2] - 45); chk();
+          } else {
+            bubble(null);
+            await move(CX[1] - 45); chk();
+            on(1); onStep("a2"); cap("analisis_risiko_node", "Agen 2 mencatat faktor risiko");
+            await bubble(1, "Aku periksa faktor risikonya 🔎"); chk();
+            await sweep(); chk();
+            const f = res.faktor_risiko || {};
+            const codes = [...(f.kondisi_kesehatan || []), ...(f.kebiasaan_hidup || []), ...(f.faktor_lain || [])];
+            const shown = codes.length > 4 ? codes.slice(0, 3) : codes;
+            for (let i = 0; i < shown.length; i++) { await sticker(i, EMO_FAKTOR[shown[i]] || "•"); chk(); }
+            if (codes.length > 4) { await sticker(3, `+${codes.length - 3}`, true); chk(); }
+            chip("faktor_risiko", "on");
+            await bubble(1, codes.length ? `Ketemu ${codes.length} faktor risiko!` : "Tidak ada faktor utama 👍"); chk();
+            await pause(550); chk();
+            bubble(null);
+            await move(CX[2] - 45); chk();
+          }
+
+          on(2); onStep("a3"); cap("retrieval_node", "Agen 3 mencari di PDF pedoman (BM25)");
+          await bubble(2, "Aku cari di buku pedoman 📚"); chk();
+          await readBook(); chk();
+          chip("konteks", "on");
+          await bubble(2, `Ketemu ${(res.konteks || []).length} bagian pedoman`); chk(); await pause(550); chk();
+          const mode = String(res.mode_edukasi || "").split(" ")[0];
+          cap("edukasi_node", `LLM menyusun edukasi${mode ? ` (mode ${mode})` : ""}`);
+          await bubble(2, "Aku tulis edukasinya ✍️"); chk();
+          await sendSheet(); chk(); chip("edukasi", "on");
+          on(null); bubble(null);
+          await move(END); chk(); onStep("out");
+          cap("END", "Selesai! Hasil siap 🎉");
+          await celebrate();
+          return res;
+        } catch (e) {
+          if (e === ABORT) return null;
+          throw e;
+        } finally {
+          if (my === run) { busy = false; root.classList.remove("moving"); }
+        }
+      }
+
+      reset(); cap("", "Siap. Berkas akan berjalan melewati 3 agen.");
+      return { play, skip: () => { skipping = true; }, isBusy: () => busy };
     }
 
-    window.openScreeningModal = function () {
-      loadSamplePatients();
-      document.getElementById("screeningModal").classList.remove("hidden");
+    /* ===================== CARA KERJA (skenario) ===================== */
+    const SCEN = {
+      risk: { dim: ["rev", "cr"], skip: [],
+        note: "Pasien <b>berisiko</b> (PREDIABETES/DIABETES) melewati semua agen. Agen 2 mencatat faktor risikonya, lalu Agen 3 mencari pedoman yang sesuai faktor itu." },
+      healthy: { dim: ["rev", "cr"], skip: ["a2"],
+        note: "Pasien <b>SEHAT</b> tidak perlu analisis faktor risiko, jadi <b>Agen 2 dilewati</b>. Agen 3 langsung memberi edukasi pencegahan umum." },
+      invalid: { dim: ["c2", "a2", "c3", "a3", "c4", "out"], skip: [],
+        note: "Kalau data <b>tidak valid</b> (misalnya usia 15 tahun), sistem langsung ke <b>review_node</b> dan berhenti. Model, RAG, dan LLM tidak dipanggil." },
     };
-
-    window.closeScreeningModal = function () {
-      document.getElementById("screeningModal").classList.add("hidden");
+    const DEMO = {
+      risk: { id: "P004", res: { status: "DIABETES", hasil_klasifikasi: { keyakinan: 53 }, mode_edukasi: "LLM", konteks: Array(6).fill({}),
+        faktor_risiko: { jumlah: 8, kondisi_kesehatan: ["tekanan_darah_tinggi", "kolesterol_tinggi", "berat_badan_berlebih"], kebiasaan_hidup: ["merokok", "kurang_sayur"], faktor_lain: ["usia_45_ke_atas", "sulit_berjalan", "kesehatan_umum_kurang"] } } },
+      healthy: { id: "P013", res: { status: "SEHAT", hasil_klasifikasi: { keyakinan: 83.7 }, mode_edukasi: "LLM", konteks: Array(3).fill({}) } },
+      invalid: { id: "P010", res: { status: "REVIEW" } },
     };
-
-    function normalizeBinValue(val) {
-      const v = String(val || "").trim().toLowerCase();
-      if (v === "ya" || v === "y" || v === "1") return "ya";
-      return "tidak";
+    const flowEl = $("#flow");
+    const part = (k) => k.startsWith("c") ? flowEl.querySelector(`[data-c="${k.slice(1)}"]`) : flowEl.querySelector(`[data-n="${k}"]`);
+    const FLOW_STEP = { in: ["in"], a1: ["c1", "a1"], skip: ["c2"], a2: ["c2", "a2"], a3: ["c3", "a3"], out: ["c4", "out"], rev: ["cr", "rev"] };
+    function lightFlow(step) {
+      $$(".node.cur", flowEl).forEach((n) => n.classList.remove("cur"));
+      (FLOW_STEP[step] || []).forEach((k) => { const el = part(k); el.classList.add("lit"); if (el.classList.contains("node") && step !== "out") el.classList.add("cur"); });
+      if (step === "out" || step === "rev") setTimeout(() => $$(".node.cur", flowEl).forEach((n) => n.classList.remove("cur")), 1200);
     }
+    const relayDemo = createRelay($("#relayDemo"));
+    let curScen = "risk";
+    function playScenario(name) {
+      curScen = name; const s = SCEN[name];
+      $$(".node, .conn, .vconn", flowEl).forEach((el) => el.classList.remove("lit", "dim", "skipped", "cur"));
+      s.dim.forEach((k) => part(k).classList.add("dim"));
+      s.skip.forEach((k) => part(k).classList.add("dim", "skipped"));
+      $("#flowNoteText").innerHTML = s.note;
+      $("#relayDemoLabel").textContent = `contoh: ${DEMO[name].id}`;
+      relayDemo.play(DEMO[name].res, { id: DEMO[name].id, onStep: lightFlow });
+    }
+    $("#relayDemoBtn").onclick = () => playScenario(curScen);
+    const scen = $("#scen"), pill = $(".pill", scen);
+    function movePill(btn) { pill.style.left = btn.offsetLeft + "px"; pill.style.width = btn.offsetWidth + "px"; }
+    $$("button", scen).forEach((b) => b.addEventListener("click", () => {
+      $$("button", scen).forEach((x) => x.classList.toggle("on", x === b)); movePill(b); playScenario(b.dataset.s);
+    }));
+    requestAnimationFrame(() => movePill($("button.on", scen)));
+    window.addEventListener("resize", () => movePill($("button.on", scen)));
+    $("#flowNoteText").innerHTML = SCEN.risk.note;
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { playScenario("risk"); o.disconnect(); } }, { threshold: .45 }).observe($("#relayDemoBox"));
+    // klik kartu fitur di hero -> sorot agennya
+    $$(".tile").forEach((t) => t.addEventListener("click", () => setTimeout(() => {
+      const n = part("a" + t.dataset.agent); n.classList.add("cur"); setTimeout(() => n.classList.remove("cur"), 2000);
+    }, 700)));
 
-    window.applySamplePatient = function (idxStr) {
-      if (idxStr === "") return;
-      const p = samplePatients[Number(idxStr)];
-      if (!p) return;
-      const form = document.getElementById("screeningForm");
-      form.elements.id_pasien.value = (p.id_pasien || "").trim();
+    /* ===================== FORM SKRINING ===================== */
+    const form = $("#screeningForm");
+    $("#toggles").innerHTML = BINER.map(([name, label, hint, emo, def]) => `
+      <label class="tg"><input type="checkbox" name="${name}" ${def ? "checked" : ""} /><span class="e">${emo}</span>
+      <span class="t">${label}<small>${hint}</small></span><span class="sw"></span></label>`).join("");
+
+    const segJk = $("#segJk");
+    const syncSeg = () => segJk.classList.toggle("p", form.elements.jenis_kelamin.value === "P");
+    segJk.addEventListener("change", syncSeg);
+
+    const bmiInput = $("#bmiInput"), bmiKnob = $("#bmiKnob");
+    function syncBmi() {
+      const v = parseFloat(String(bmiInput.value).replace(",", ".")) || 0;
+      // skala visual 14–40
+      bmiKnob.style.left = Math.max(0, Math.min(100, ((v - 14) / 26) * 100)) + "%";
+    }
+    bmiInput.addEventListener("input", syncBmi);
+    $("#bmiHelpBtn").onclick = () => $("#bmiCalc").classList.toggle("show");
+    $("#hitungBmi").onclick = () => {
+      const kg = parseFloat($("#beratKg").value), cm = parseFloat($("#tinggiCm").value);
+      if (kg > 0 && cm > 0) { bmiInput.value = (kg / Math.pow(cm / 100, 2)).toFixed(1); syncBmi(); bmiInput.classList.add("shake"); setTimeout(() => bmiInput.classList.remove("shake"), 500); }
+    };
+
+    let samplePatients = [];
+    (async function loadSamplePatients() {
+      try {
+        const data = await (await fetch("/api/patients")).json();
+        samplePatients = data.patients || [];
+        const sel = $("#samplePatientSelect");
+        samplePatients.forEach((p, i) => sel.add(new Option(`${(p.id_pasien || "").trim()} · ${p.usia} th · BMI ${p.bmi} (${p.label_asli || "-"})`, i)));
+      } catch {}
+    })();
+    const isYa = (v) => ["ya", "y", "1", "true"].includes(String(v ?? "").trim().toLowerCase());
+    $("#samplePatientSelect").addEventListener("change", (e) => {
+      const p = e.target.value === "" ? null : samplePatients[+e.target.value]; if (!p) return setId(nextAutoId(), true);
+      setId((p.id_pasien || "").trim().toUpperCase(), false);
       form.elements.usia.value = p.usia || "";
       form.elements.jenis_kelamin.value = String(p.jenis_kelamin || "L").trim().toUpperCase().startsWith("P") ? "P" : "L";
       form.elements.bmi.value = String(p.bmi || "").replace(",", ".");
-      form.elements.kesehatan_umum.value = p.kesehatan_umum || "3";
-      [
-        "tekanan_darah_tinggi", "kolesterol_tinggi", "merokok", "stroke",
-        "penyakit_jantung", "aktivitas_fisik", "konsumsi_buah", "konsumsi_sayur",
-        "alkohol_berat", "sulit_berjalan"
-      ].forEach((field) => {
-        if (form.elements[field]) {
-          form.elements[field].value = normalizeBinValue(p[field]);
-        }
-      });
+      form.elements.kesehatan_umum.value = String(p.kesehatan_umum || "3").trim();
+      BINER.forEach(([n]) => (form.elements[n].checked = isYa(p[n])));
+      syncSeg(); syncBmi();
+      form.classList.remove("shake"); void form.offsetWidth;
+    });
+    $("#resetForm").onclick = () => { form.reset(); $("#samplePatientSelect").value = ""; setId(nextAutoId(), true); syncSeg(); syncBmi(); };
+
+    /* ID pasien otomatis: PSN-0001, PSN-0002, ... (contoh pasien memakai ID aslinya) */
+    const ID_KEY = "drli_id_counter";
+    let idIsAuto = true;
+    const nextAutoId = () => `PSN-${String((Number(load(ID_KEY, 0)) || 0) + 1).padStart(4, "0")}`;
+    function setId(id, auto) {
+      idIsAuto = auto;
+      $("#idPasien").value = id;
+      const v = $("#idPasienView"); v.textContent = id;
+      v.classList.remove("flip"); void v.offsetWidth; v.classList.add("flip");
+      v.parentElement.classList.toggle("sample", !auto);
+    }
+    function useAutoId() {
+      if (!idIsAuto) return;
+      store(ID_KEY, (Number(load(ID_KEY, 0)) || 0) + 1);
+      setId(nextAutoId(), true);
+    }
+    setId(nextAutoId(), true);
+
+    function readPayload() {
+      const fd = new FormData(form), p = {};
+      ["id_pasien", "usia", "jenis_kelamin", "bmi", "kesehatan_umum"].forEach((k) => (p[k] = String(fd.get(k) ?? "").trim()));
+      BINER.forEach(([n]) => (p[n] = form.elements[n].checked ? "ya" : "tidak"));
+      return p;
+    }
+
+    /* ===================== KARTU HASIL ===================== */
+    const resultCard = $("#resultCard");
+    const miniSvg = (w = 170) => `<svg viewBox="0 -20 360 460" style="width:${w}px"><use href="#mini"/></svg>`;
+    function renderEmpty() {
+      resultCard.innerHTML = `<div class="r-empty">${miniSvg()}<h3>Hasil akan muncul di sini</h3>
+        <p>Isi data di samping atau pilih contoh pasien, lalu tekan <b>Jalankan Skrining</b>.</p></div>`;
+    }
+    function renderWaiting() {
+      resultCard.innerHTML = `<div class="r-wait">${miniSvg(120)}<b>Berkas sedang diproses…</b>Lihat animasi agen di atas 👆</div>`;
+    }
+    function visitedNodes(res) {
+      if (res.status === "REVIEW") return ["cleaning_node", "review_node"];
+      if (res.status === "SEHAT") return ["cleaning_node", "klasifikasi_node", "retrieval_node", "edukasi_node"];
+      return ["cleaning_node", "klasifikasi_node", "analisis_risiko_node", "retrieval_node", "edukasi_node"];
+    }
+    let currentSources = [];
+    function sourcesHtml(list) {
+      return list.map((s) => {
+        const i = currentSources.push(s) - 1;
+        return `<button type="button" class="src" data-src="${i}"><em>${s.index}</em>${escapeHtml(s.title)}</button>`;
+      }).join("");
+    }
+    function renderResult(res, quiet = false) {
+      const st = STATUS[res.status] || STATUS.REVIEW;
+      const klas = res.hasil_klasifikasi, conf = klas?.keyakinan ?? 0;
+      const id = res.data_bersih?.id_pasien || "-";
+      const C = 2 * Math.PI * 62;
+      const f = res.faktor_risiko;
+      const groups = f ? [["Kondisi kesehatan", f.kondisi_kesehatan, "#E4533F"], ["Kebiasaan hidup", f.kebiasaan_hidup, "#F28C28"], ["Faktor lain", f.faktor_lain, "#7B7F99"]] : [];
+      const sources = (res.konteks || []).map((k, i) => ({ index: i + 1, title: (k.sumber || "").replace(/^.*?\.pdf\s*-\s*/, ""), file: "pedoman_gaya_hidup_diabetes.pdf", content: k.isi }));
+      let delay = 0;
+      const nodes = visitedNodes(res).map((n, i) => `${i ? `<span class="a" style="animation-delay:${i * .12}s">→</span>` : ""}<span class="n" style="animation-delay:${i * .12}s">${n}</span>`).join("");
+
+      resultCard.innerHTML = `
+        <div class="r-top">
+          <div class="gauge">
+            <svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#F1ECEA" stroke-width="14"/>
+              <circle id="gArc" cx="75" cy="75" r="62" fill="none" stroke="${st.hex}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/></svg>
+            <div class="val"><div><b id="gVal">${klas ? "0%" : st.emoji}</b><small>${klas ? "keyakinan" : ""}</small></div></div>
+          </div>
+          <div>
+            <span class="status-badge" style="background:${st.hex}">${st.emoji} ${escapeHtml(res.status || "REVIEW")}</span>
+            <h3>${st.title} · ${escapeHtml(id)}</h3>
+            <p>${st.text}</p>
+          </div>
+        </div>
+        ${klas ? `<div class="probs">${["SEHAT", "PREDIABETES", "DIABETES"].map((k) => `
+          <div class="prob"><span>${k}</span><span class="tr"><i data-w="${klas.peluang?.[k] ?? 0}" style="background:${STATUS[k].hex}"></i></span><span>${fmtPct(klas.peluang?.[k])}</span></div>`).join("")}</div>` : ""}
+        <div class="path">${nodes}</div>
+        ${f ? `<div class="rsec"><h4>Faktor risiko <span class="mode">${f.jumlah}</span></h4>${groups.filter((g) => g[1]?.length).map(([t, arr, c]) =>
+          `<div class="chips" style="margin-bottom:8px">${arr.map((k) => `<span class="chip" style="animation-delay:${(delay += .07)}s"><i style="background:${c}"></i>${escapeHtml(NAMA_FAKTOR[k] || k.replace(/_/g, " "))}</span>`).join("")}</div>`).join("") || '<p class="note">Tidak ada faktor risiko utama.</p>'}</div>`
+          : res.status === "SEHAT" ? `<div class="rsec"><h4>Faktor risiko</h4><p class="note" style="margin:0">Untuk pasien SEHAT, Agen 2 dilewati sehingga faktor risiko tidak dianalisis.</p></div>` : ""}
+        <div class="rsec"><h4>Edukasi gaya hidup ${res.mode_edukasi ? `<span class="mode">${escapeHtml(res.mode_edukasi)}</span>` : ""}</h4>
+          <div class="edu md">${formatMarkdown((res.edukasi || []).join("\n"))}</div></div>
+        ${sources.length ? `<div class="rsec"><h4>Sumber pedoman (RAG)</h4><div class="srcs">${sourcesHtml(sources)}</div></div>` : ""}
+        <div class="r-actions">
+          ${res.status !== "REVIEW" ? `<a href="#asisten" class="btn btn-or" id="askAbout">💬 Tanya Dropi soal hasil ini</a>` : ""}
+          <button type="button" class="btn btn-white" id="againBtn">↺ Skrining lagi</button>
+        </div>
+        <p class="note">ℹ️ Hasil ini skrining edukatif berbasis kuesioner, bukan diagnosis medis.</p>`;
+      resultCard._sources = sources;
+
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (klas) {
+          $("#gArc", resultCard).style.strokeDashoffset = C * (1 - conf / 100);
+          const t0 = performance.now();
+          const tick = (t) => { const p = Math.min(1, (t - t0) / 1400); $("#gVal", resultCard).textContent = (conf * (1 - Math.pow(1 - p, 3))).toFixed(1).replace(".", ",") + "%"; if (p < 1) requestAnimationFrame(tick); };
+          requestAnimationFrame(tick);
+        } else $("#gArc", resultCard).style.strokeDashoffset = 0;
+        $$(".prob i", resultCard).forEach((i) => (i.style.width = i.dataset.w + "%"));
+      }));
+      if (res.status === "SEHAT" && !quiet) confetti();
+      if (res.status === "REVIEW") { resultCard.classList.add("shake"); setTimeout(() => resultCard.classList.remove("shake"), 600); }
+      $("#againBtn", resultCard).onclick = () => form.scrollIntoView({ behavior: "smooth", block: "start" });
+      const ask = $("#askAbout", resultCard);
+      if (ask) ask.addEventListener("click", () => setTimeout(() => usePrompt("Apa yang sebaiknya saya lakukan berdasarkan hasil skrining saya?"), 650));
+    }
+    function confetti() {
+      if (reduceMotion) return;
+      const colors = ["#F28C28", "#2FA36B", "#FFC86B", "#E4533F", "#7BC86C"];
+      for (let i = 0; i < 46; i++) {
+        const c = document.createElement("span"); c.className = "confetti";
+        c.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};--x:${(Math.random() - .5) * 220}px;--rot:${Math.random() * 720}deg;animation-delay:${Math.random() * .4}s`;
+        resultCard.appendChild(c); setTimeout(() => c.remove(), 2400);
+      }
+    }
+
+    const relayRun = createRelay($("#relayRun"));
+    const runBox = $("#relayRunBox"), runBtn = $("#relayRunBtn");
+    let lastRun = null, runToken = 0;
+    const setRunBtn = (busy) => { runBtn.dataset.busy = busy ? "1" : ""; runBtn.textContent = busy ? "⏭ Lewati animasi" : "↺ Putar ulang"; };
+    async function runRelay(input, id) {
+      const tok = ++runToken; setRunBtn(true);
+      try { return await relayRun.play(input, { id, speed: 1.4 }); }
+      finally { if (tok === runToken) setRunBtn(false); }
+    }
+    runBtn.onclick = () => {
+      if (runBtn.dataset.busy) relayRun.skip();
+      else if (lastRun) runRelay(lastRun.res, lastRun.id);
     };
 
-    document.getElementById("screeningForm").addEventListener("submit", async (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const form = e.target;
-      const submitBtn = document.getElementById("submitScreeningBtn");
-      const payload = Object.fromEntries(new FormData(form).entries());
-
-      closeScreeningModal();
-      const userSummary = `Jalankan skrining risiko diabetes untuk pasien ${payload.id_pasien} (Usia ${payload.usia}, JK ${payload.jenis_kelamin}, BMI ${payload.bmi}).`;
-      appendUserMessage(userSummary);
-      const history = getPublicHistory();
-      history.push({ role: "user", text: userSummary });
-      savePublicHistory(history);
-
-      submitBtn.disabled = true;
-      appendLoading("Menjalankan klasifikasi & edukasi LangGraph...");
-
-      try {
-        const res = await fetch("/api/screening", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ data_mentah: payload }),
-        });
-        const data = await res.json();
-        removeLoading();
-
-        if (!res.ok) {
-          const errMsg = data.detail || "Gagal menjalankan skrining.";
-          appendBotMessage(errMsg);
-          return;
-        }
-
-        saveScreeningContext(data);
-        const answerMd = formatScreeningMarkdown(data);
-        const sources = (data.konteks || []).map((k, idx) => ({
-          index: idx + 1,
-          title: k.sumber,
-          file: "pedoman_gaya_hidup_diabetes.pdf",
-          content: k.isi,
-        }));
-        appendBotMessage(answerMd, sources);
-
-        const updated = getPublicHistory();
-        updated.push({ role: "bot", text: answerMd, sources });
-        savePublicHistory(updated);
-      } catch {
-        removeLoading();
-        appendBotMessage("Gagal terhubung ke endpoint skrining.");
-      } finally {
-        submitBtn.disabled = false;
+      const payload = readPayload(), btn = $("#submitScreeningBtn");
+      btn.disabled = true;
+      runBox.classList.add("open");
+      $("#relayRunLabel").textContent = `pasien ${payload.id_pasien}`;
+      runBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      renderWaiting();
+      const req = fetch("/api/screening", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data_mentah: payload }) })
+        .then(async (r) => {
+          let d = {}; try { d = await r.json(); } catch {}
+          if (!r.ok) throw new Error(d.detail || "Gagal menjalankan skrining.");
+          return d;
+        }, () => { throw new Error("Gagal terhubung ke server. Pastikan python server.py sedang berjalan."); });
+      let data;
+      try { data = await runRelay(req, payload.id_pasien); }
+      catch (err) {
+        btn.disabled = false;
+        resultCard.innerHTML = `<div class="r-empty">${miniSvg(130)}<h3>Ups, ada kendala</h3><p>${escapeHtml(err?.message || "Gagal menjalankan skrining.")}</p></div>`;
+        resultCard.classList.add("shake"); setTimeout(() => resultCard.classList.remove("shake"), 600);
+        return;
       }
+      if (!data) return; // dibatalkan oleh skrining baru
+      btn.disabled = false;
+      lastRun = { res: data, id: payload.id_pasien };
+      useAutoId();
+      saveScreeningContext(data);
+      renderResult(data);
+      setTimeout(() => resultCard.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
     });
 
-    window.openSourceModal = function (regIndex) {
-      const src = currentSourcesRegistry[regIndex];
+    /* modal sumber */
+    function openSource(src) {
       if (!src) return;
-      document.getElementById("sourceModalTitle").textContent = src.title || "Sumber Pedoman";
-      document.getElementById("sourceModalMeta").textContent = src.file || "pedoman_gaya_hidup_diabetes.pdf";
-      document.getElementById("sourceModalBody").innerHTML =
-        `<div class="bg-white border border-zinc-200/80 rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] text-xs leading-relaxed text-zinc-700 whitespace-pre-line">${escapeHtml(src.content || "")}</div>`;
-      document.getElementById("sourceModal").classList.remove("hidden");
-    };
-
-    window.closeSourceModal = function () {
-      document.getElementById("sourceModal").classList.add("hidden");
-    };
-
-    document.getElementById("sourceModal").addEventListener("click", (e) => {
-      if (e.target.id === "sourceModal") closeSourceModal();
+      $("#sourceModalTitle").textContent = src.title || "Sumber Pedoman";
+      $("#sourceModalMeta").textContent = src.file || "pedoman_gaya_hidup_diabetes.pdf";
+      $("#sourceModalBody").textContent = src.content || "";
+      $("#sourceModal").classList.add("show");
+    }
+    const closeSource = () => $("#sourceModal").classList.remove("show");
+    $("#closeSource").onclick = closeSource;
+    $("#sourceModal").addEventListener("click", (e) => e.target.id === "sourceModal" && closeSource());
+    document.addEventListener("keydown", (e) => e.key === "Escape" && closeSource());
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-src]"); if (b) return openSource(currentSources[+b.dataset.src]);
+      const r = e.target.closest("sup.ref");
+      if (r) { const box = r.closest(".msg, .rcard"); const list = box?._sources || []; openSource(list[+r.dataset.ref - 1]); }
     });
 
-    document.getElementById("screeningModal").addEventListener("click", (e) => {
-      if (e.target.id === "screeningModal") closeScreeningModal();
+    /* ===================== CHAT ===================== */
+    const chatBox = $("#chatBox"), chatForm = $("#chatForm"), questionInput = $("#questionInput"), sendBtn = $("#sendBtn");
+    const getHistory = () => load(PUBLIC_CHAT_KEY, []);
+    const saveHistory = (h) => store(PUBLIC_CHAT_KEY, h);
+    const getScreeningContext = () => load(SCREENING_CTX_KEY, null);
+    function saveScreeningContext(ctx) { store(SCREENING_CTX_KEY, ctx); renderBanner(); }
+    function renderBanner() {
+      const ctx = getScreeningContext(), el = $("#screeningBanner");
+      if (!ctx || !ctx.status) return el.classList.remove("show");
+      const conf = ctx.hasil_klasifikasi?.keyakinan;
+      $("#screeningBannerText").textContent = `📌 Konteks aktif: ${ctx.data_bersih?.id_pasien || "-"} · ${ctx.status}${conf != null ? ` (${conf}%)` : ""} · ${ctx.faktor_risiko?.jumlah ?? 0} faktor risiko`;
+      el.classList.add("show");
+    }
+    $("#resetCtx").onclick = () => saveScreeningContext(null);
+
+    function renderWelcome() {
+      chatBox.innerHTML = `<div class="welcome">${miniSvg(110)}<b>Ada yang mau ditanyakan?</b>Pilih topik di samping atau ketik pertanyaanmu. Kalau sudah skrining, aku akan pakai hasilnya sebagai konteks.</div>`;
+    }
+    const scrollChat = () => (chatBox.scrollTop = chatBox.scrollHeight);
+    function addMe(text) {
+      $(".welcome", chatBox)?.remove();
+      const d = document.createElement("div"); d.className = "msg me";
+      d.innerHTML = `<div class="bub">${escapeHtml(text)}</div>`; chatBox.appendChild(d); scrollChat();
+    }
+    function addBot(text, sources = []) {
+      $(".welcome", chatBox)?.remove();
+      const d = document.createElement("div"); d.className = "msg bot"; d._sources = sources;
+      d.innerHTML = `<div class="av"><svg viewBox="0 -20 360 460"><use href="#mini"/></svg></div>
+        <div class="bub"><div class="md">${formatMarkdown(text)}</div>${sources.length ? `<div class="srcs">${sourcesHtml(sources)}</div>` : ""}</div>`;
+      chatBox.appendChild(d); scrollChat();
+    }
+    function addTyping() {
+      const d = document.createElement("div"); d.className = "msg bot"; d.id = "typing";
+      d.innerHTML = `<div class="av"><svg viewBox="0 -20 360 460"><use href="#mini"/></svg></div><div class="bub"><span class="typing"><i></i><i></i><i></i></span></div>`;
+      chatBox.appendChild(d); scrollChat();
+    }
+    window.usePrompt = (q) => { questionInput.value = q; chatForm.requestSubmit ? chatForm.requestSubmit() : chatForm.dispatchEvent(new Event("submit", { cancelable: true })); };
+    $$(".sugg").forEach((b) => b.addEventListener("click", () => usePrompt(b.dataset.q)));
+    $("#clearChatBtn").onclick = () => { store(PUBLIC_CHAT_KEY, null); renderWelcome(); };
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const question = questionInput.value.trim(); if (!question) return;
+      const history = getHistory(); history.push({ role: "user", text: question }); saveHistory(history);
+      addMe(question); questionInput.value = ""; sendBtn.disabled = true; addTyping();
+      let answer, sources = [];
+      try {
+        const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, screening_context: getScreeningContext(), history: history.slice(-6) }) });
+        const data = await res.json();
+        answer = res.ok ? data.answer : (data.detail || "Terjadi kesalahan pada server.");
+        sources = res.ok ? (data.sources || []) : [];
+      } catch { answer = "Gagal terhubung ke server backend."; }
+      $("#typing")?.remove();
+      addBot(answer, sources);
+      const h = getHistory(); h.push({ role: "bot", text: answer, sources }); saveHistory(h);
+      sendBtn.disabled = false; questionInput.focus({ preventScroll: true });
     });
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeSourceModal();
-        closeScreeningModal();
-      }
-    });
-
-    (function restorePublicChat() {
-      renderScreeningBanner();
-      const history = getPublicHistory();
-      if (history.length > 0) {
-        clearChatBtn.classList.remove("hidden");
-        history.forEach((item) => {
-          if (item.role === "user") appendUserMessage(item.text);
-          else appendBotMessage(item.text, item.sources || []);
-        });
-      }
+    /* ===================== INIT ===================== */
+    syncSeg(); syncBmi(); renderEmpty(); renderBanner();
+    (function restoreChat() {
+      const h = getHistory();
+      if (!h.length) return renderWelcome();
+      h.forEach((m) => (m.role === "user" ? addMe(m.text) : addBot(m.text, m.sources || [])));
     })();
+    const lastCtx = getScreeningContext();
+    if (lastCtx && lastCtx.status) renderResult(lastCtx, true);
   </script>
 </body>
 </html>
